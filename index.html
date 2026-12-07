@@ -175,6 +175,11 @@ details p{padding:0 18px 18px;font-size:14.5px;color:var(--bark)}
 .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .slot{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--cream);cursor:pointer;font-weight:500;
   font-variant-numeric:tabular-nums;font-size:14.5px;padding:0}
+.slot[disabled]{opacity:.35;cursor:not-allowed;text-decoration:line-through;background:transparent}
+.cta[disabled]{opacity:.7}
+.refno{margin:16px 0 0;font-size:13px;color:var(--muted)}
+.refno b{display:block;font-family:var(--serif);font-weight:500;font-size:26px;letter-spacing:.06em;color:var(--leaf-ink)}
+[hidden]{display:none!important}
 .slot.sel{background:var(--leaf-deep);border-color:var(--leaf-deep);color:#fff}
 .hint{font-size:13.5px;color:var(--muted);padding:12px 0}
 
@@ -378,7 +383,8 @@ footer a{color:var(--leaf-deep);font-weight:500}
             <div class="ok"></div>
             <h3 data-i="done_h"></h3>
             <p data-i="done_p"></p>
-            <p class="demo" data-i="demo"></p>
+            <p class="refno"><span data-i="ref_l"></span><b id="ref"></b></p>
+            <p class="demo" id="demo" data-i="demo"></p>
             <ul class="review" id="review2" style="text-align:left"></ul>
           </div>
         </div>
@@ -400,6 +406,7 @@ footer a{color:var(--leaf-deep);font-weight:500}
   <button class="cta" id="cta" type="button"><span id="cta-l"></span><small id="cta-s"></small></button>
 </div></div>
 
+<script src="store.js"></script>
 <script>
 const T={
 en:{brand_sub:"Zepbound booking",tag:"INTERNAL MEDICINE · UMI, FUKUOKA",h1:"Doctor-guided weight care with Zepbound",
@@ -572,6 +579,15 @@ review_h:"ご予約内容の確認",r_place:"受診方法",r_visit:"区分",r_wh
 done_h:"ご予約を受け付けました",done_p:"ありがとうございます。クリニックより確認のご連絡をいたします。",demo:"プレビュー版：まだ実際には送信されません。",
 cta_start:"予約する",cta_start_s:"約2分で完了",cta_next:"次へ",cta_confirm:"予約を確定する",cta_again:"もう一度予約する",step:"ステップ {n} / 4",official:"公式サイト（日本語）"}
 };
+const X={
+en:{err_full:"That time has just been taken. Please choose another.",err_send:"Could not send your booking. Please try again or call the clinic.",ref_l:"Booking number",sending:"Sending…"},
+zh:{err_full:"该时间刚刚已被预约，请选择其他时间。",err_send:"发送失败，请重试或致电诊所。",ref_l:"预约编号",sending:"发送中…"},
+ko:{err_full:"방금 해당 시간이 마감되었습니다. 다른 시간을 선택해 주세요.",err_send:"전송하지 못했습니다. 다시 시도하거나 클리닉으로 전화해 주세요.",ref_l:"예약 번호",sending:"전송 중…"},
+vi:{err_full:"Khung giờ này vừa có người đặt. Vui lòng chọn giờ khác.",err_send:"Không gửi được. Vui lòng thử lại hoặc gọi cho phòng khám.",ref_l:"Mã đặt lịch",sending:"Đang gửi…"},
+ja:{err_full:"その時間はたった今埋まりました。別の時間をお選びください。",err_send:"送信できませんでした。もう一度お試しいただくか、お電話ください。",ref_l:"予約番号",sending:"送信中…"}};
+for(const k in X)Object.assign(T[k],X[k]);
+let AV={closed:[],full:{}};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const LOCALE={en:"en-US",zh:"zh-CN",ko:"ko-KR",vi:"vi-VN",ja:"ja-JP"};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let lang="en";
@@ -605,13 +621,13 @@ const key=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
 function renderDays(){
   const wf=new Intl.DateTimeFormat(LOCALE[lang],{weekday:"short"}), mf=new Intl.DateTimeFormat(LOCALE[lang],{month:"short"});
   $("#days").innerHTML=dayList().map(d=>{
-    const closed=d.getDay()===0, sel=st.date&&key(st.date)===key(d);
+    const closed=d.getDay()===0||AV.closed.includes(iso(d)), sel=st.date&&key(st.date)===key(d);
     return `<button type="button" class="day${sel?" sel":""}" data-k="${d.getTime()}" ${closed?"disabled":""} aria-pressed="${!!sel}"><small>${wf.format(d)}</small><b>${d.getDate()}</b><i>${closed?t("closed_day"):mf.format(d)}</i></button>`}).join("");
 }
 function renderSlots(){
   const box=$("#slots");
   if(!st.date){box.innerHTML=`<p class="hint">${t("pick_date")}</p>`;return}
-  const s=slotsFor(st.date), grp=(l,a)=>a.length?`<p class="slot-h">${l}</p><div class="slots">${a.map(x=>`<button type="button" class="slot${st.time===x?" sel":""}" data-t="${x}" aria-pressed="${st.time===x}">${x}</button>`).join("")}</div>`:"";
+  const s=slotsFor(st.date), fu=AV.full[iso(st.date)]||[], grp=(l,a)=>a.length?`<p class="slot-h">${l}</p><div class="slots">${a.map(x=>`<button type="button" class="slot${st.time===x?" sel":""}" data-t="${x}" ${fu.includes(x)?"disabled":""} aria-pressed="${st.time===x}">${x}</button>`).join("")}</div>`:"";
   box.innerHTML=grp(t("am_l"),s.am)+grp(t("pm_l"),s.pm);
 }
 function whenText(){
@@ -659,9 +675,23 @@ $("#cta").addEventListener("click",()=>{
     ["name","dob","phone","email","note"].forEach(k=>$("#f-"+k).value="");$("#f-agree").checked=false;renderDays();renderSlots();renderBar();toBook();return}
   const r=$("#book").getBoundingClientRect();
   if(r.top>innerHeight*0.6||r.bottom<120){toBook();return}
+  if(st.step===4){submit();return}
   const e=validate(); if(e){showErr(e);return}
   showErr(""); st.step++; renderReview(); renderBar(); toBook();
 });
+async function submit(){
+  const c=$("#cta"); if(c.disabled)return; c.disabled=true; $("#cta-l").textContent=t("sending");
+  const v=k=>$("#f-"+k).value.trim();
+  const r=await KC.createBooking({place:st.place,visit:st.visit,date:iso(st.date),time:st.time,name:v("name"),dob:v("dob"),phone:v("phone"),email:v("email"),jp:$("#f-jp").value,note:v("note"),lang});
+  c.disabled=false;
+  if(r.error){
+    if(r.error==="full"){AV=await KC.availability();st.time="";st.step=2;renderDays();renderSlots()}
+    renderBar();showErr(r.error==="full"?"err_full":"err_send");return;
+  }
+  $("#demo").hidden=r.mode==="server"; $("#ref").textContent=r.booking.ref;
+  showErr(""); st.step=5; renderReview(); renderBar(); toBook();
+  KC.availability().then(a=>{AV=a;renderDays()});
+}
 $("#back").addEventListener("click",()=>{if(st.step>1){showErr("");st.step--;renderBar();toBook()}});
 $("#book").addEventListener("change",e=>{
   if(e.target.name==="place")st.place=e.target.value;
@@ -670,9 +700,10 @@ $("#book").addEventListener("change",e=>{
   showErr("");renderBar();
 });
 $("#days").addEventListener("click",e=>{const b=e.target.closest(".day");if(!b||b.disabled)return;st.date=new Date(+b.dataset.k);st.time="";showErr("");renderDays();renderSlots();renderBar()});
-$("#slots").addEventListener("click",e=>{const b=e.target.closest(".slot");if(!b)return;st.time=b.dataset.t;showErr("");renderSlots();renderBar()});
+$("#slots").addEventListener("click",e=>{const b=e.target.closest(".slot");if(!b||b.disabled)return;st.time=b.dataset.t;showErr("");renderSlots();renderBar()});
 $("#lang").addEventListener("change",e=>{lang=e.target.value;try{localStorage.setItem("kc_lang",lang)}catch(_){}applyLang()});
 lang=pickLang(); applyLang();
+KC.availability().then(a=>{AV=a;renderDays();renderSlots()});
 </script>
 </body>
 </html>
