@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Koyama Clinic — Zepbound Booking</title>
+<meta name="description" content="Book a Zepbound (tirzepatide) consultation at Koyama Internal Medicine Clinic, Umi, Fukuoka. English / 中文 / 한국어 / Tiếng Việt.">
+<meta name="theme-color" content="#f6f3ea">
+<link rel="icon" href="images/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --leaf:#598f35; --leaf-deep:#2f5a23; --leaf-ink:#22401b;
+  --moss:#e9f0de; --moss-2:#d9e6c8;
+  --cream:#f6f3ea; --paper:#fffdf8; --sand:#efe8d7;
+  --bark:#4d3c30; --ink:#2a2924; --muted:#6c675b;
+  --sky:#dcebf1; --line:#e1dac9; --warn:#a4541f; --warn-bg:#fbf0e3;
+  --r:18px; --bar-h:76px;
+  --serif:"Fraunces","Hiragino Mincho ProN","Songti SC","AppleMyungjo","Noto Serif JP",serif;
+  --sans:"Be Vietnam Pro",system-ui,-apple-system,"Hiragino Sans","PingFang SC","Apple SD Gothic Neo","Noto Sans JP",sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);color:var(--ink);background:var(--moss);line-height:1.65;font-size:16px;
+  padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom))}
+img{display:block;max-width:100%;height:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+.page{max-width:520px;margin:0 auto;background:var(--cream);min-height:100vh;position:relative;
+  box-shadow:0 0 0 1px rgba(77,60,48,.06),0 30px 80px rgba(47,90,35,.12)}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 16px;background:rgba(246,243,234,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-width:0}
+.brand img{height:40px;width:auto}
+.brand span{font-size:12px;line-height:1.25;color:var(--bark);font-weight:500}
+.brand b{display:block;font-family:var(--serif);font-weight:500;font-size:15px;color:var(--leaf-ink)}
+.lang{position:relative;flex:none}
+.lang select{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:var(--paper);
+  border-radius:999px;padding:9px 34px 9px 34px;font-size:14px;font-weight:500;cursor:pointer;min-height:42px}
+.lang::before{content:"";position:absolute;left:12px;top:50%;width:15px;height:15px;transform:translateY(-50%);
+  border:1.5px solid var(--leaf-deep);border-radius:50%;pointer-events:none;
+  background:linear-gradient(var(--leaf-deep),var(--leaf-deep)) center/1.5px 100% no-repeat,linear-gradient(var(--leaf-deep),var(--leaf-deep)) center/100% 1.5px no-repeat}
+.lang::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;border-right:1.5px solid var(--bark);
+  border-bottom:1.5px solid var(--bark);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+
+/* hero */
+.hero{position:relative}
+.hero-img{aspect-ratio:4/3;width:100%;object-fit:cover;object-position:52% 60%}
+.hero-body{position:relative;margin-top:-56px;padding:26px 20px 8px;background:var(--cream);
+  border-radius:28px 28px 0 0}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.06em;color:var(--leaf-deep);font-weight:600}
+.eyebrow::before{content:"";width:14px;height:14px;background:var(--leaf);border-radius:0 100% 0 100%;transform:rotate(-8deg)}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(30px,8.4vw,40px);line-height:1.16;letter-spacing:-.01em;
+  color:var(--leaf-ink);margin:12px 0 12px;text-wrap:balance}
+.lead{color:var(--bark);font-size:16px;text-wrap:pretty}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;padding:0;list-style:none}
+.chips li{font-size:13px;font-weight:500;padding:7px 12px;border-radius:999px;background:var(--moss);color:var(--leaf-ink);
+  border:1px solid var(--moss-2)}
+.notice{margin:22px 0 0;padding:14px 16px;border-radius:14px;background:var(--sky);color:#264a58;font-size:14px;line-height:1.55}
+
+/* sections */
+section{padding:44px 20px 0}
+h2{font-family:var(--serif);font-weight:400;font-size:27px;line-height:1.2;color:var(--leaf-ink);margin-bottom:14px;text-wrap:balance}
+h3{font-size:16px;font-weight:600;color:var(--ink)}
+p{text-wrap:pretty}
+.sub{color:var(--muted);font-size:14.5px;margin-top:-6px;margin-bottom:16px}
+.about{display:grid;grid-template-columns:1fr;gap:14px}
+.about-fig{display:flex;gap:16px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.about-fig img{width:92px;height:92px;flex:none}
+.about-fig p{font-size:14px;color:var(--bark)}
+.about-fig b{display:block;font-family:var(--serif);font-weight:500;font-size:19px;color:var(--leaf-ink)}
+.suit{margin-top:6px;padding:18px;border-radius:var(--r);background:var(--moss)}
+.suit ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:9px}
+.suit li{position:relative;padding-left:26px;font-size:15px}
+.suit li::before{content:"";position:absolute;left:2px;top:.42em;width:13px;height:7px;border-left:2px solid var(--leaf);
+  border-bottom:2px solid var(--leaf);transform:rotate(-45deg)}
+.small{font-size:13px;color:var(--muted);margin-top:12px}
+
+.flow{list-style:none;padding:0;counter-reset:f;position:relative}
+.flow li{counter-increment:f;position:relative;padding:0 0 22px 52px}
+.flow li::before{content:counter(f);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;
+  display:grid;place-items:center;background:var(--paper);border:1.5px solid var(--leaf);color:var(--leaf-deep);
+  font-family:var(--serif);font-size:17px}
+.flow li::after{content:"";position:absolute;left:17.5px;top:40px;bottom:4px;width:1.5px;background:var(--moss-2)}
+.flow li:last-child{padding-bottom:0}.flow li:last-child::after{display:none}
+.flow h3{padding-top:6px}
+.flow p{font-size:14.5px;color:var(--muted)}
+
+.prices{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.prices .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:15px 18px;border-top:1px solid var(--line)}
+.prices .row:first-child{border-top:0}
+.prices .dose{font-weight:500}
+.prices .dose small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.prices .yen{font-family:var(--serif);font-size:21px;color:var(--leaf-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.prices .fee{background:var(--sand)}
+.prices .fee .yen{font-size:18px;color:var(--bark)}
+
+details{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+summary{list-style:none;cursor:pointer;padding:16px 46px 16px 18px;font-weight:600;font-size:15.5px;position:relative;min-height:54px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:20px;top:50%;width:8px;height:8px;border-right:1.5px solid var(--bark);
+  border-bottom:1.5px solid var(--bark);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+details p{padding:0 18px 18px;font-size:14.5px;color:var(--bark)}
+
+.doctor{display:flex;gap:16px;align-items:center;margin-bottom:16px}
+.doctor img{width:96px;height:96px;border-radius:50%;object-fit:cover;object-position:50% 20%;flex:none;border:3px solid var(--paper);
+  box-shadow:0 0 0 1px var(--line)}
+.doctor b{display:block;font-family:var(--serif);font-weight:500;font-size:20px;color:var(--leaf-ink);line-height:1.25}
+.doctor span{font-size:13.5px;color:var(--muted)}
+.gallery{display:flex;gap:10px;overflow-x:auto;margin:18px -20px 0;padding:0 20px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gallery::-webkit-scrollbar{display:none}
+.gallery figure{flex:0 0 74%;scroll-snap-align:center;position:relative;border-radius:16px;overflow:hidden}
+.gallery img{aspect-ratio:657/414;object-fit:cover;width:100%}
+.gallery figcaption{position:absolute;left:10px;bottom:10px;font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px;
+  background:rgba(255,253,248,.92);color:var(--bark)}
+
+.hours{width:100%;border-collapse:separate;border-spacing:0;background:var(--leaf-deep);color:#fff;border-radius:var(--r);
+  overflow:hidden;font-size:13px;text-align:center;margin-top:8px}
+.hours th,.hours td{padding:11px 2px;font-weight:500}
+.hours tr>*:last-child{padding-right:10px}
+.hours thead th{font-size:12px;opacity:.85;padding-top:14px}
+.hours tbody th{text-align:left;padding-left:14px;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12.5px}
+.hours td{font-size:15px}
+.hours tbody tr:last-child>*{padding-bottom:15px}
+.hours .x{opacity:.45}
+.hnote{font-size:13.5px;color:var(--bark);margin-top:12px}
+.hnote b{color:var(--leaf-deep)}
+
+.access{margin-top:26px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.access iframe{display:block;width:100%;height:200px;border:0}
+.access .in{padding:16px 18px 18px}
+.access address{font-style:normal;font-size:15px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.btn-o{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 12px;border-radius:999px;border:1.5px solid var(--leaf);
+  color:var(--leaf-deep);font-weight:600;font-size:14px;text-decoration:none;text-align:center;line-height:1.2;background:transparent;cursor:pointer}
+
+/* booking */
+#book{scroll-margin-top:70px}
+.book-card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:20px 16px 22px}
+.steps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 20px}
+.steps li{flex:1;font-size:11.5px;font-weight:500;color:var(--muted);padding-top:9px;border-top:3px solid var(--line);line-height:1.25}
+.steps li.on{border-color:var(--leaf);color:var(--leaf-deep)}
+.steps li.done{border-color:var(--moss-2)}
+.pane{display:none}.pane.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pane.on{animation:none}html{scroll-behavior:auto}}
+.q{font-weight:600;font-size:15.5px;margin:18px 0 10px}.q:first-child{margin-top:0}
+.opts{display:grid;gap:10px}
+.opt{position:relative;display:block;cursor:pointer}
+.opt input{position:absolute;opacity:0;inset:0}
+.opt span{display:block;padding:14px 16px 14px 48px;border-radius:14px;border:1.5px solid var(--line);background:var(--cream);font-weight:600;font-size:15.5px;position:relative;min-height:56px}
+.opt small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.opt span::before{content:"";position:absolute;left:16px;top:50%;width:20px;height:20px;border-radius:50%;border:1.5px solid #b9b19c;
+  transform:translateY(-50%);background:var(--paper)}
+.opt input:checked+span{border-color:var(--leaf);background:var(--moss)}
+.opt input:checked+span::before{border-color:var(--leaf);background:radial-gradient(var(--leaf) 0 45%,var(--paper) 50%)}
+.opt input:focus-visible+span,.day:focus-visible,.slot:focus-visible,.cta:focus-visible,.btn-o:focus-visible,summary:focus-visible{outline:2.5px solid var(--leaf-deep);outline-offset:2px}
+
+.days{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day{flex:0 0 62px;height:76px;border-radius:14px;border:1.5px solid var(--line);background:var(--cream);cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+.day small{font-size:11.5px;color:var(--muted);font-weight:500}
+.day b{font-family:var(--serif);font-weight:500;font-size:22px;line-height:1}
+.day i{font-style:normal;font-size:10.5px;color:var(--muted)}
+.day[disabled]{opacity:.42;cursor:not-allowed;background:transparent}
+.day.sel{background:var(--leaf-deep);border-color:var(--leaf-deep);color:#fff}
+.day.sel small,.day.sel i{color:rgba(255,255,255,.8)}
+.slot-h{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.04em;margin:14px 0 8px}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.slot{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--cream);cursor:pointer;font-weight:500;
+  font-variant-numeric:tabular-nums;font-size:14.5px;padding:0}
+.slot.sel{background:var(--leaf-deep);border-color:var(--leaf-deep);color:#fff}
+.hint{font-size:13.5px;color:var(--muted);padding:12px 0}
+
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;min-height:50px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);
+  background:var(--cream);font-size:16px}
+.field textarea{min-height:92px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--leaf);background:var(--paper)}
+.field.bad input,.field.bad select{border-color:var(--warn);background:var(--warn-bg)}
+.check{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;padding:14px;border-radius:14px;background:var(--moss);cursor:pointer}
+.check input{width:22px;height:22px;flex:none;accent-color:var(--leaf-deep);margin-top:1px}
+.check.bad{outline:1.5px solid var(--warn);background:var(--warn-bg)}
+.err{display:none;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--warn-bg);color:var(--warn);font-size:14px;font-weight:500}
+.err.on{display:block}
+
+.review{list-style:none;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.review li{display:flex;justify-content:space-between;gap:16px;padding:13px 16px;border-top:1px solid var(--line);font-size:14.5px}
+.review li:first-child{border-top:0}
+.review span{color:var(--muted);flex:none}
+.review b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.done{text-align:center;padding:14px 4px 4px}
+.done .ok{width:64px;height:64px;border-radius:50%;background:var(--moss);margin:0 auto 16px;position:relative}
+.done .ok::after{content:"";position:absolute;left:21px;top:19px;width:22px;height:12px;border-left:3px solid var(--leaf-deep);
+  border-bottom:3px solid var(--leaf-deep);transform:rotate(-45deg)}
+.done h3{font-family:var(--serif);font-weight:400;font-size:25px;color:var(--leaf-ink);margin-bottom:8px}
+.done p{color:var(--bark);font-size:15px}
+.demo{display:inline-block;margin:16px 0;padding:8px 14px;border-radius:10px;background:var(--warn-bg);color:var(--warn);font-size:13px;font-weight:500}
+
+footer{padding:44px 20px 30px;text-align:center;font-size:13px;color:var(--muted)}
+footer img{height:54px;margin:0 auto 12px}
+footer a{color:var(--leaf-deep);font-weight:500}
+
+/* sticky bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;pointer-events:none}
+.bar-in{pointer-events:auto;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:10px;
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,253,248,.94);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  box-shadow:0 -10px 30px rgba(47,90,35,.10)}
+.back{flex:none;width:56px;height:56px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;position:relative;display:none}
+.back::after{content:"";position:absolute;left:23px;top:22px;width:10px;height:10px;border-left:2px solid var(--bark);border-bottom:2px solid var(--bark);transform:rotate(45deg)}
+.back.on{display:block}
+.cta{flex:1;min-height:56px;border:0;border-radius:999px;background:var(--leaf-deep);color:#fff;font-weight:600;font-size:16.5px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;padding:6px 18px;
+  box-shadow:0 6px 18px rgba(47,90,35,.28);transition:transform .12s,background .2s}
+.cta:active{transform:scale(.985)}
+.cta small{font-weight:400;font-size:11.5px;opacity:.85}
+@media (hover:hover){.cta:hover{background:var(--leaf-ink)}.btn-o:hover{background:var(--moss)}.day:not([disabled]):not(.sel):hover,.slot:not(.sel):hover{border-color:var(--leaf)}}
+@media (min-width:560px){.page{margin:24px auto;border-radius:28px;overflow:clip;min-height:0}.top{border-radius:28px 28px 0 0}body{padding-bottom:calc(var(--bar-h) + 24px)}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="brand" href="#top"><img src="images/logo.svg" alt="こやま内科クリニック"><span><b>Koyama Clinic</b><span data-i="brand_sub"></span></span></a>
+    <label class="lang"><select id="lang" aria-label="Language">
+      <option value="en">English</option><option value="zh">中文</option><option value="ko">한국어</option><option value="vi">Tiếng Việt</option><option value="ja">日本語</option>
+    </select></label>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <img class="hero-img" src="images/hero.jpg" alt="Koyama Internal Medicine Clinic building" width="1600" height="725">
+      <div class="hero-body">
+        <span class="eyebrow" data-i="tag"></span>
+        <h1 data-i="h1"></h1>
+        <p class="lead" data-i="lead"></p>
+        <ul class="chips"><li data-i="chip1"></li><li data-i="chip2"></li><li data-i="chip3"></li></ul>
+        <p class="notice" data-i="notice"></p>
+      </div>
+    </div>
+
+    <section>
+      <h2 data-i="about_h"></h2>
+      <div class="about">
+        <div class="about-fig"><img src="images/medical13_img.png" alt="" width="235" height="235"><p><b>Zepbound®</b><span data-i="about_fig"></span></p></div>
+        <p data-i="about_p1"></p>
+        <p data-i="about_p2"></p>
+        <div class="suit">
+          <h3 data-i="for_h"></h3>
+          <ul><li data-i="for1"></li><li data-i="for2"></li><li data-i="for3"></li></ul>
+          <p class="small" data-i="for_note"></p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i="flow_h"></h2>
+      <ol class="flow">
+        <li><h3 data-i="f1"></h3><p data-i="f1d"></p></li>
+        <li><h3 data-i="f2"></h3><p data-i="f2d"></p></li>
+        <li><h3 data-i="f3"></h3><p data-i="f3d"></p></li>
+        <li><h3 data-i="f4"></h3><p data-i="f4d"></p></li>
+        <li><h3 data-i="f5"></h3><p data-i="f5d"></p></li>
+      </ol>
+    </section>
+
+    <section>
+      <h2 data-i="price_h"></h2>
+      <p class="sub" data-i="price_sub"></p>
+      <div class="prices">
+        <div class="row"><span class="dose">Zepbound 2.5 mg<small data-i="per"></small></span><span class="yen">¥5,500</span></div>
+        <div class="row"><span class="dose">Zepbound 5 mg<small data-i="per"></small></span><span class="yen">¥9,075</span></div>
+        <div class="row"><span class="dose">Zepbound 7.5 mg<small data-i="per"></small></span><span class="yen">¥12,100</span></div>
+        <div class="row"><span class="dose">Zepbound 10 mg<small data-i="per"></small></span><span class="yen">¥15,125</span></div>
+        <div class="row fee"><span class="dose" data-i="fee_first"></span><span class="yen">¥3,000</span></div>
+        <div class="row fee"><span class="dose" data-i="fee_follow"></span><span class="yen">¥1,000</span></div>
+      </div>
+      <p class="small" data-i="price_note"></p>
+    </section>
+
+    <section id="notes">
+      <h2 data-i="notes_h"></h2>
+      <details open><summary data-i="n1h"></summary><p data-i="n1"></p></details>
+      <details><summary data-i="n2h"></summary><p data-i="n2"></p></details>
+      <details><summary data-i="n3h"></summary><p data-i="n3"></p></details>
+      <details><summary data-i="n4h"></summary><p data-i="n4"></p></details>
+      <details><summary data-i="n5h"></summary><p data-i="n5"></p></details>
+    </section>
+
+    <section>
+      <h2 data-i="clinic_h"></h2>
+      <div class="doctor"><img src="images/doctor.png" alt="" width="350" height="333"><p><b data-i="dr_name"></b><span data-i="dr_role"></span></p></div>
+      <p data-i="clinic_p"></p>
+      <div class="gallery">
+        <figure><img src="images/clinic01.jpg" alt="" loading="lazy"><figcaption data-i="g1"></figcaption></figure>
+        <figure><img src="images/clinic02.jpg" alt="" loading="lazy"><figcaption data-i="g2"></figcaption></figure>
+        <figure><img src="images/clinic03.jpg" alt="" loading="lazy"><figcaption data-i="g3"></figcaption></figure>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i="hours_h"></h2>
+      <table class="hours">
+        <thead><tr><th></th><th data-d="1"></th><th data-d="2"></th><th data-d="3"></th><th data-d="4"></th><th data-d="5"></th><th data-d="6"></th><th data-d="0"></th></tr></thead>
+        <tbody>
+          <tr><th>9:00–12:30</th><td>●</td><td>●</td><td>●</td><td>▲</td><td>●</td><td>▲</td><td class="x">／</td></tr>
+          <tr><th>14:00–18:00</th><td>●</td><td>●</td><td>●</td><td class="x">／</td><td>●</td><td class="x">／</td><td class="x">／</td></tr>
+        </tbody>
+      </table>
+      <p class="hnote"><b>▲ 9:00–13:00</b>　<span data-i="closed"></span><br><span data-i="last"></span></p>
+
+      <div class="access">
+        <iframe title="Map" loading="lazy" src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d6648.339931674125!2d130.501393!3d33.574936!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x3d805b18530f1d2e!2z44GT44KE44G-5YaF56eR44Kv44Oq44OL44OD44Kv!5e0!3m2!1sja!2sjp!4v1515751251352"></iframe>
+        <div class="in">
+          <h3 data-i="access_h"></h3>
+          <address><span data-i="addr"></span><br><span class="small" style="margin:0">〒811-2123 福岡県糟屋郡宇美町光正寺2-6-2 ・ <span data-i="parking"></span></span></address>
+          <div class="btns">
+            <a class="btn-o" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%E3%81%93%E3%82%84%E3%81%BE%E5%86%85%E7%A7%91%E3%82%AF%E3%83%AA%E3%83%8B%E3%83%83%E3%82%AF+%E5%AE%87%E7%BE%8E%E7%94%BA" data-i="map_btn"></a>
+            <a class="btn-o" href="tel:0924100127">☎ 092-410-0127</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="book">
+      <h2 data-i="book_h"></h2>
+      <p class="sub" data-i="book_sub"></p>
+      <div class="book-card">
+        <ol class="steps" id="steps"><li data-i="s1"></li><li data-i="s2"></li><li data-i="s3"></li><li data-i="s4"></li></ol>
+
+        <div class="pane" data-pane="1">
+          <p class="q" data-i="q_where"></p>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="place" value="clinic"><span><i data-i="in_clinic" style="font-style:normal"></i><small data-i="in_clinic_d"></small></span></label>
+            <label class="opt"><input type="radio" name="place" value="online"><span><i data-i="online" style="font-style:normal"></i><small data-i="online_d"></small></span></label>
+          </div>
+          <p class="q" data-i="q_first"></p>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="visit" value="first"><span><i data-i="first" style="font-style:normal"></i><small data-i="first_d"></small></span></label>
+            <label class="opt"><input type="radio" name="visit" value="follow"><span><i data-i="follow" style="font-style:normal"></i><small data-i="follow_d"></small></span></label>
+          </div>
+        </div>
+
+        <div class="pane" data-pane="2">
+          <p class="q" data-i="q_date"></p>
+          <div class="days" id="days"></div>
+          <p class="q" data-i="q_time"></p>
+          <div id="slots"><p class="hint" data-i="pick_date"></p></div>
+        </div>
+
+        <div class="pane" data-pane="3">
+          <div class="field" data-f="name"><label for="f-name" data-i="name"></label><input id="f-name" autocomplete="name"></div>
+          <div class="field" data-f="dob"><label for="f-dob" data-i="dob"></label><input id="f-dob" type="date" autocomplete="bday"></div>
+          <div class="field" data-f="phone"><label for="f-phone" data-i="phone"></label><input id="f-phone" type="tel" inputmode="tel" autocomplete="tel"></div>
+          <div class="field" data-f="email"><label for="f-email" data-i="email"></label><input id="f-email" type="email" inputmode="email" autocomplete="email"></div>
+          <div class="field"><label for="f-jp" data-i="jp"></label>
+            <select id="f-jp"><option value="jp0" data-i="jp0"></option><option value="jp1" data-i="jp1"></option><option value="jp2" data-i="jp2"></option></select></div>
+          <div class="field"><label for="f-note" data-i="note"></label><textarea id="f-note" data-ph="note_ph"></textarea></div>
+          <label class="check" id="agree-wrap"><input type="checkbox" id="f-agree"><span data-i="agree"></span></label>
+        </div>
+
+        <div class="pane" data-pane="4">
+          <p class="q" data-i="review_h"></p>
+          <ul class="review" id="review"></ul>
+          <p class="small" data-i="review_note"></p>
+        </div>
+
+        <div class="pane" data-pane="5">
+          <div class="done">
+            <div class="ok"></div>
+            <h3 data-i="done_h"></h3>
+            <p data-i="done_p"></p>
+            <p class="demo" data-i="demo"></p>
+            <ul class="review" id="review2" style="text-align:left"></ul>
+          </div>
+        </div>
+
+        <p class="err" id="err" role="alert"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <img src="images/logo.svg" alt="">
+    <p>こやま内科クリニック · Koyama Internal Medicine Clinic</p>
+    <p><a href="https://koyama-naika.com/" target="_blank" rel="noopener" data-i="official"></a></p>
+  </footer>
+</div>
+
+<div class="bar"><div class="bar-in">
+  <button class="back" id="back" type="button" aria-label="Back"></button>
+  <button class="cta" id="cta" type="button"><span id="cta-l"></span><small id="cta-s"></small></button>
+</div></div>
+
+<script>
+const T={
+en:{brand_sub:"Zepbound booking",tag:"INTERNAL MEDICINE · UMI, FUKUOKA",h1:"Doctor-guided weight care with Zepbound",
+lead:"A once-weekly injection, prescribed and followed up by a physician. Book in your own language, at the clinic or online.",
+chip1:"Once a week",chip2:"Physician supervised",chip3:"Clinic or online",
+notice:"Mounjaro is no longer offered at our clinic. We now prescribe Zepbound, which contains the same active ingredient (tirzepatide).",
+about_h:"What is Zepbound?",about_fig:"Tirzepatide · weekly injection pen",
+about_p1:"Zepbound (tirzepatide) is an injectable medicine that acts on two hormone receptors, GIP and GLP-1. It helps reduce appetite and supports weight loss together with diet and exercise.",
+about_p2:"You inject it yourself once a week. The doctor starts with a low dose and raises it step by step while checking how you feel. Results vary from person to person.",
+for_h:"Who it may suit",for1:"You want to treat obesity under a doctor's care",for2:"You are concerned about visceral fat",for3:"You want a medical approach based on evidence",
+for_note:"Whether the treatment is right for you is decided by the doctor after an examination.",
+flow_h:"How treatment works",f1:"Consultation with the doctor",f1d:"At the clinic or online.",f2:"Blood test",f2d:"Only if the doctor finds it necessary.",f3:"Suitability check",f3d:"The doctor decides whether you can start.",f4:"Start injections",f4d:"Under the skin, once a week.",f5:"Regular follow-up",f5d:"The dose is adjusted gradually, with safety first.",
+price_h:"Prices",price_sub:"Self-pay treatment. All prices include tax.",per:"per pen (one week)",fee_first:"First consultation",fee_follow:"Follow-up consultation",
+price_note:"Blood tests, if needed, are charged separately. Stock differs by dose.",
+notes_h:"Please read before booking",
+n1h:"Not covered by insurance",n1:"Treatment for weight loss is self-pay. The consultation, the medicine and any blood tests are paid in full by you.",
+n2h:"Who cannot receive it",n2:"People under 20, people who are pregnant, people who are very underweight, and people with diabetes, cancer or certain other conditions cannot receive this self-pay treatment. The doctor makes the final decision.",
+n3h:"Possible side effects",n3:"Nausea, constipation or diarrhea may occur and usually ease within a few days. Rarely, low blood sugar, gallbladder inflammation, liver problems or pancreatitis can occur. Tell the doctor if symptoms are strong; the dose may be reduced or stopped.",
+n4h:"No returns",n4:"The medicine must be kept refrigerated, so it cannot be returned after purchase for any reason, including side effects.",
+n5h:"A consultation is required",n5:"You must see the doctor in person or online before receiving any medicine. Please bring used pens and needles back to the clinic for disposal.",
+clinic_h:"About the clinic",dr_name:"Dr. Yasuhiro Koyama",dr_role:"Director, Koyama Internal Medicine Clinic",
+clinic_p:"A neighbourhood clinic in Umi, just outside Fukuoka City, focused on lifestyle-related diseases and preventive medicine. A doctor, a registered dietitian and a trainer work together on your care.",
+g1:"Reception",g2:"Waiting room",g3:"Consultation room",
+hours_h:"Hours & access",closed:"Closed: Thursday and Saturday afternoons, Sundays, public holidays.",last:"Reception closes 15 minutes before closing time.",
+access_h:"Address",addr:"2-6-2 Koshoji, Umi-machi, Kasuya-gun, Fukuoka",parking:"Parking available",map_btn:"Open in Google Maps",
+book_h:"Book an appointment",book_sub:"Four short steps. No account needed.",s1:"Visit",s2:"Date & time",s3:"Your details",s4:"Confirm",
+q_where:"How would you like to see the doctor?",in_clinic:"At the clinic",in_clinic_d:"Umi-machi, Fukuoka",online:"Online consultation",online_d:"From your phone",
+q_first:"Is this your first visit?",first:"First visit",first_d:"Consultation ¥3,000",follow:"I have visited before",follow_d:"Consultation ¥1,000",
+q_date:"Choose a date",q_time:"Choose a time",pick_date:"Select a date to see available times.",am_l:"MORNING",pm_l:"AFTERNOON",closed_day:"Closed",
+name:"Full name (as on your passport or residence card)",dob:"Date of birth",phone:"Phone number",email:"Email",jp:"Your Japanese level",jp0:"I don't speak Japanese",jp1:"A little",jp2:"Conversational",
+note:"Anything the doctor should know (optional)",note_ph:"Current medicines, allergies, questions…",agree:"I have read the notes above and I am 20 or older.",
+err_pick:"Please choose an option for each question.",err_time:"Please choose a date and a time.",err_fill:"Please fill in the highlighted fields.",err_age:"This treatment is only for people aged 20 or older.",err_agree:"Please tick the box to continue.",
+review_h:"Check your booking",r_place:"Visit",r_visit:"Patient",r_when:"Date & time",r_name:"Name",r_contact:"Contact",review_note:"The consultation fee and medicine are paid on the day.",
+done_h:"Request received",done_p:"Thank you. The clinic will contact you to confirm your appointment.",demo:"Preview version: no data has been sent yet.",
+cta_start:"Book an appointment",cta_start_s:"Takes about 2 minutes",cta_next:"Continue",cta_confirm:"Confirm booking",cta_again:"Make another booking",step:"Step {n} of 4",official:"Official website (Japanese)"},
+
+zh:{brand_sub:"Zepbound 预约",tag:"内科 · 福冈县宇美町",h1:"在医生指导下使用 Zepbound 进行体重管理",
+lead:"每周注射一次，由医生开具处方并定期随访。可用您的语言预约，支持到院或线上问诊。",
+chip1:"每周一次",chip2:"医生全程管理",chip3:"到院或线上",
+notice:"本院已停止提供 Mounjaro。现改为处方 Zepbound，两者有效成分相同（替尔泊肽）。",
+about_h:"什么是 Zepbound？",about_fig:"替尔泊肽 · 每周一次注射笔",
+about_p1:"Zepbound（替尔泊肽）是一种注射药物，同时作用于 GIP 和 GLP-1 两种激素受体，有助于抑制食欲，并配合饮食与运动帮助减重。",
+about_p2:"每周自行注射一次。医生会从低剂量开始，根据您的身体状况逐步调整。效果因人而异。",
+for_h:"适合人群",for1:"希望在医生管理下治疗肥胖",for2:"在意内脏脂肪",for3:"希望采用有医学依据的方法",
+for_note:"是否适合治疗，由医生诊察后判断。",
+flow_h:"治疗流程",f1:"医生问诊",f1d:"到院或线上均可。",f2:"血液检查",f2d:"仅在医生认为必要时进行。",f3:"适应性判断",f3d:"由医生判断是否可以开始治疗。",f4:"开始注射",f4d:"每周一次皮下注射。",f5:"定期随访",f5d:"以安全为先，逐步调整剂量。",
+price_h:"费用",price_sub:"自费诊疗，以下均为含税价格。",per:"每支（一周用量）",fee_first:"初诊费",fee_follow:"复诊费",
+price_note:"如需血液检查，费用另计。各剂量库存情况不同。",
+notes_h:"预约前请阅读",
+n1h:"不适用医疗保险",n1:"以减重为目的的治疗为自费诊疗，诊察费、药费及血液检查费均需全额自付。",
+n2h:"不能接受治疗的人群",n2:"未满20岁者、孕妇、体重过轻者，以及患有糖尿病、癌症等疾病者不能接受本自费治疗。最终由医生判断。",
+n3h:"可能的副作用",n3:"可能出现恶心、便秘、腹泻等症状，多数在数日内逐渐缓解。极少数情况下可能发生低血糖、胆囊炎、肝功能损害、胰腺炎等。症状较重时请告知医生，可能需要减量或停药。",
+n4h:"不可退货",n4:"本药需冷藏保存，购买后无论任何原因（包括副作用）均不可退货。",
+n5h:"必须先接受诊察",n5:"领取药物前必须先到院或线上接受医生诊察。使用后的注射笔和针头请带回本院处理。",
+clinic_h:"关于本院",dr_name:"小山 泰宽 医生",dr_role:"小山内科诊所 院长",
+clinic_p:"本院位于福冈市近郊的宇美町，专注于生活习惯病与预防医学。由医生、注册营养师和运动指导员共同为您提供支持。",
+g1:"前台",g2:"候诊室",g3:"诊察室",
+hours_h:"诊疗时间与交通",closed:"休诊：周四下午、周六下午、周日及节假日。",last:"挂号截止时间为诊疗结束前15分钟。",
+access_h:"地址",addr:"福冈县糟屋郡宇美町光正寺 2-6-2",parking:"设有停车场",map_btn:"在 Google 地图中打开",
+book_h:"预约",book_sub:"只需四步，无需注册账号。",s1:"就诊方式",s2:"日期时间",s3:"个人信息",s4:"确认",
+q_where:"您希望以哪种方式就诊？",in_clinic:"到院就诊",in_clinic_d:"福冈县宇美町",online:"线上问诊",online_d:"用手机即可",
+q_first:"是否第一次来本院？",first:"初诊",first_d:"诊察费 ¥3,000",follow:"曾经就诊过",follow_d:"诊察费 ¥1,000",
+q_date:"选择日期",q_time:"选择时间",pick_date:"请先选择日期以查看可预约时间。",am_l:"上午",pm_l:"下午",closed_day:"休诊",
+name:"姓名（与护照或在留卡一致）",dob:"出生日期",phone:"电话号码",email:"电子邮箱",jp:"您的日语水平",jp0:"不会日语",jp1:"会一点",jp2:"可以日常会话",
+note:"希望医生了解的情况（选填）",note_ph:"正在服用的药物、过敏史、想咨询的问题…",agree:"我已阅读上述注意事项，且已满20岁。",
+err_pick:"请为每个问题选择一项。",err_time:"请选择日期和时间。",err_fill:"请填写标示的项目。",err_age:"本治疗仅限20岁及以上人士。",err_agree:"请勾选确认后继续。",
+review_h:"请确认预约内容",r_place:"就诊方式",r_visit:"就诊类型",r_when:"日期时间",r_name:"姓名",r_contact:"联系方式",review_note:"诊察费和药费于当日支付。",
+done_h:"已收到预约申请",done_p:"谢谢。诊所将与您联系以确认预约。",demo:"预览版：尚未实际发送任何数据。",
+cta_start:"立即预约",cta_start_s:"约需2分钟",cta_next:"下一步",cta_confirm:"确认预约",cta_again:"再预约一次",step:"第 {n} 步，共 4 步",official:"官方网站（日语）"},
+
+ko:{brand_sub:"젭바운드 예약",tag:"내과 · 후쿠오카현 우미마치",h1:"의사와 함께하는 젭바운드 체중 관리",
+lead:"주 1회 주사, 의사가 처방하고 꾸준히 경과를 확인합니다. 내원 또는 온라인 진료를 한국어로 예약하세요.",
+chip1:"주 1회",chip2:"의사 관리",chip3:"내원·온라인",
+notice:"본원에서는 마운자로 취급을 중단했습니다. 현재는 같은 유효 성분(티르제파타이드)의 젭바운드를 처방합니다.",
+about_h:"젭바운드란?",about_fig:"티르제파타이드 · 주 1회 주사 펜",
+about_p1:"젭바운드(티르제파타이드)는 GIP와 GLP-1 두 가지 호르몬 수용체에 작용하는 주사제입니다. 식욕을 줄이고, 식사·운동과 함께 체중 감량을 돕습니다.",
+about_p2:"주 1회 직접 주사합니다. 의사가 낮은 용량부터 시작해 몸 상태를 확인하며 단계적으로 조절합니다. 효과에는 개인차가 있습니다.",
+for_h:"이런 분께 적합합니다",for1:"의사의 관리 아래 비만 치료를 받고 싶은 분",for2:"내장지방이 걱정되는 분",for3:"의학적 근거가 있는 방법을 원하는 분",
+for_note:"치료 적합 여부는 진찰 후 의사가 판단합니다.",
+flow_h:"치료 과정",f1:"의사 진찰·상담",f1d:"내원 또는 온라인.",f2:"혈액 검사",f2d:"의사가 필요하다고 판단한 경우에만.",f3:"적합 여부 판단",f3d:"치료 시작 가능 여부를 의사가 결정합니다.",f4:"투여 시작",f4d:"주 1회 피하 주사.",f5:"정기 경과 확인",f5d:"안전을 우선으로 용량을 단계적으로 조절합니다.",
+price_h:"요금",price_sub:"비급여(자비) 진료이며, 모두 세금 포함 가격입니다.",per:"1개 (1주분)",fee_first:"초진료",fee_follow:"재진료",
+price_note:"혈액 검사가 필요한 경우 비용이 별도로 듭니다. 용량에 따라 재고 상황이 다릅니다.",
+notes_h:"예약 전 꼭 읽어 주세요",
+n1h:"보험 적용 불가",n1:"체중 감량 목적의 치료는 자비 진료입니다. 진찰료, 약값, 혈액 검사비는 전액 본인 부담입니다.",
+n2h:"치료를 받을 수 없는 분",n2:"20세 미만, 임신 중인 분, 지나치게 마른 분, 당뇨병·암 등의 질환이 있는 분은 이 자비 치료를 받을 수 없습니다. 최종 판단은 의사가 합니다.",
+n3h:"부작용",n3:"메스꺼움, 변비, 설사 등이 나타날 수 있으며 대부분 며칠 내에 서서히 나아집니다. 드물게 저혈당, 담낭염, 간 기능 장애, 췌장염 등이 생길 수 있습니다. 증상이 심하면 의사와 상담해 주세요. 감량 또는 중단이 필요할 수 있습니다.",
+n4h:"반품 불가",n4:"냉장 보관 의약품이므로 구입 후에는 부작용 등 어떤 이유로도 반품할 수 없습니다.",
+n5h:"진찰 필수",n5:"약을 받기 전에 반드시 내원 또는 온라인으로 의사의 진찰을 받아야 합니다. 사용한 펜과 바늘은 병원으로 가져와 주시면 폐기해 드립니다.",
+clinic_h:"클리닉 소개",dr_name:"고야마 야스히로 원장",dr_role:"고야마 내과 클리닉",
+clinic_p:"후쿠오카시 근교 우미마치에 있는 동네 내과입니다. 생활습관병과 예방의학에 힘쓰며, 의사·관리영양사·트레이너가 함께 돕습니다.",
+g1:"접수",g2:"대기실",g3:"진찰실",
+hours_h:"진료 시간·오시는 길",closed:"휴진: 목요일 오후, 토요일 오후, 일요일, 공휴일.",last:"접수는 진료 종료 15분 전에 마감합니다.",
+access_h:"주소",addr:"후쿠오카현 가스야군 우미마치 고쇼지 2-6-2",parking:"주차장 완비",map_btn:"Google 지도에서 열기",
+book_h:"진료 예약",book_sub:"4단계면 끝. 회원가입이 필요 없습니다.",s1:"진료 방법",s2:"날짜·시간",s3:"정보 입력",s4:"확인",
+q_where:"어떤 방법으로 진료를 받으시겠어요?",in_clinic:"내원 진료",in_clinic_d:"후쿠오카현 우미마치",online:"온라인 진료",online_d:"스마트폰으로",
+q_first:"처음 방문이신가요?",first:"처음입니다",first_d:"진찰료 ¥3,000",follow:"방문한 적이 있습니다",follow_d:"진찰료 ¥1,000",
+q_date:"날짜 선택",q_time:"시간 선택",pick_date:"날짜를 선택하면 예약 가능한 시간이 표시됩니다.",am_l:"오전",pm_l:"오후",closed_day:"휴진",
+name:"이름 (여권 또는 재류카드와 동일하게)",dob:"생년월일",phone:"전화번호",email:"이메일",jp:"일본어 수준",jp0:"일본어를 못합니다",jp1:"조금 가능",jp2:"일상 회화 가능",
+note:"의사에게 전하고 싶은 내용 (선택)",note_ph:"복용 중인 약, 알레르기, 궁금한 점…",agree:"위 안내 사항을 읽었으며, 만 20세 이상입니다.",
+err_pick:"각 질문에서 하나씩 선택해 주세요.",err_time:"날짜와 시간을 선택해 주세요.",err_fill:"표시된 항목을 입력해 주세요.",err_age:"이 치료는 20세 이상만 받을 수 있습니다.",err_agree:"확인란에 체크해 주세요.",
+review_h:"예약 내용 확인",r_place:"진료 방법",r_visit:"구분",r_when:"날짜·시간",r_name:"이름",r_contact:"연락처",review_note:"진찰료와 약값은 당일 결제합니다.",
+done_h:"예약 신청이 접수되었습니다",done_p:"감사합니다. 클리닉에서 예약 확정 연락을 드립니다.",demo:"미리보기 버전: 아직 데이터가 전송되지 않습니다.",
+cta_start:"예약하기",cta_start_s:"약 2분 소요",cta_next:"다음",cta_confirm:"예약 확정",cta_again:"새로 예약하기",step:"4단계 중 {n}단계",official:"공식 웹사이트 (일본어)"},
+
+vi:{brand_sub:"Đặt lịch Zepbound",tag:"NỘI KHOA · UMI, FUKUOKA",h1:"Kiểm soát cân nặng với Zepbound dưới sự theo dõi của bác sĩ",
+lead:"Tiêm mỗi tuần một lần, do bác sĩ kê đơn và theo dõi. Đặt lịch bằng tiếng Việt, khám tại phòng khám hoặc trực tuyến.",
+chip1:"Mỗi tuần một lần",chip2:"Bác sĩ theo dõi",chip3:"Tại chỗ hoặc trực tuyến",
+notice:"Phòng khám đã ngừng cung cấp Mounjaro. Hiện chúng tôi kê Zepbound, có cùng hoạt chất (tirzepatide).",
+about_h:"Zepbound là gì?",about_fig:"Tirzepatide · bút tiêm hằng tuần",
+about_p1:"Zepbound (tirzepatide) là thuốc tiêm tác động lên hai thụ thể hormone GIP và GLP-1. Thuốc giúp giảm cảm giác thèm ăn và hỗ trợ giảm cân cùng với chế độ ăn và vận động.",
+about_p2:"Bạn tự tiêm mỗi tuần một lần. Bác sĩ bắt đầu với liều thấp và tăng dần từng bước tùy theo tình trạng của bạn. Hiệu quả khác nhau ở mỗi người.",
+for_h:"Phù hợp với ai",for1:"Muốn điều trị béo phì dưới sự theo dõi của bác sĩ",for2:"Lo lắng về mỡ nội tạng",for3:"Muốn phương pháp có cơ sở y học",
+for_note:"Bác sĩ sẽ quyết định bạn có phù hợp hay không sau khi thăm khám.",
+flow_h:"Quy trình điều trị",f1:"Khám và tư vấn với bác sĩ",f1d:"Tại phòng khám hoặc trực tuyến.",f2:"Xét nghiệm máu",f2d:"Chỉ khi bác sĩ thấy cần thiết.",f3:"Đánh giá mức độ phù hợp",f3d:"Bác sĩ quyết định bạn có thể bắt đầu hay không.",f4:"Bắt đầu tiêm",f4d:"Tiêm dưới da, mỗi tuần một lần.",f5:"Tái khám định kỳ",f5d:"Liều được điều chỉnh dần, ưu tiên an toàn.",
+price_h:"Bảng giá",price_sub:"Điều trị tự chi trả. Giá đã bao gồm thuế.",per:"mỗi bút (một tuần)",fee_first:"Phí khám lần đầu",fee_follow:"Phí tái khám",
+price_note:"Nếu cần xét nghiệm máu, chi phí tính riêng. Tình trạng còn hàng khác nhau theo liều.",
+notes_h:"Vui lòng đọc trước khi đặt lịch",
+n1h:"Không áp dụng bảo hiểm",n1:"Điều trị nhằm mục đích giảm cân là tự chi trả. Bạn thanh toán toàn bộ phí khám, tiền thuốc và phí xét nghiệm máu.",
+n2h:"Những người không thể điều trị",n2:"Người dưới 20 tuổi, người đang mang thai, người quá gầy, và người mắc tiểu đường, ung thư hoặc một số bệnh khác không thể nhận điều trị tự chi trả này. Bác sĩ là người quyết định cuối cùng.",
+n3h:"Tác dụng phụ có thể gặp",n3:"Có thể bị buồn nôn, táo bón hoặc tiêu chảy, thường giảm dần sau vài ngày. Hiếm khi có thể xảy ra hạ đường huyết, viêm túi mật, tổn thương gan hoặc viêm tụy. Hãy báo cho bác sĩ nếu triệu chứng nặng; có thể cần giảm liều hoặc ngừng thuốc.",
+n4h:"Không nhận trả lại",n4:"Thuốc phải bảo quản lạnh nên sau khi mua không thể trả lại vì bất kỳ lý do gì, kể cả do tác dụng phụ.",
+n5h:"Bắt buộc phải khám",n5:"Bạn phải được bác sĩ khám trực tiếp hoặc trực tuyến trước khi nhận thuốc. Vui lòng mang bút và kim đã dùng đến phòng khám để tiêu hủy.",
+clinic_h:"Về phòng khám",dr_name:"BS. Koyama Yasuhiro",dr_role:"Viện trưởng, Phòng khám Nội khoa Koyama",
+clinic_p:"Phòng khám tại thị trấn Umi, gần thành phố Fukuoka, chú trọng các bệnh do lối sống và y học dự phòng. Bác sĩ, chuyên gia dinh dưỡng và huấn luyện viên cùng hỗ trợ bạn.",
+g1:"Quầy tiếp nhận",g2:"Phòng chờ",g3:"Phòng khám",
+hours_h:"Giờ khám & đường đi",closed:"Nghỉ: chiều thứ Năm, chiều thứ Bảy, Chủ nhật và ngày lễ.",last:"Ngừng tiếp nhận 15 phút trước giờ đóng cửa.",
+access_h:"Địa chỉ",addr:"2-6-2 Koshoji, Umi-machi, Kasuya-gun, Fukuoka",parking:"Có bãi đỗ xe",map_btn:"Mở Google Maps",
+book_h:"Đặt lịch khám",book_sub:"Chỉ 4 bước. Không cần tạo tài khoản.",s1:"Hình thức",s2:"Ngày giờ",s3:"Thông tin",s4:"Xác nhận",
+q_where:"Bạn muốn khám theo hình thức nào?",in_clinic:"Tại phòng khám",in_clinic_d:"Umi-machi, Fukuoka",online:"Khám trực tuyến",online_d:"Bằng điện thoại của bạn",
+q_first:"Đây có phải lần đầu bạn đến khám?",first:"Lần đầu",first_d:"Phí khám ¥3,000",follow:"Tôi đã từng khám",follow_d:"Phí khám ¥1,000",
+q_date:"Chọn ngày",q_time:"Chọn giờ",pick_date:"Chọn ngày để xem các khung giờ.",am_l:"BUỔI SÁNG",pm_l:"BUỔI CHIỀU",closed_day:"Nghỉ",
+name:"Họ tên (theo hộ chiếu hoặc thẻ cư trú)",dob:"Ngày sinh",phone:"Số điện thoại",email:"Email",jp:"Trình độ tiếng Nhật",jp0:"Không nói được tiếng Nhật",jp1:"Một chút",jp2:"Giao tiếp được",
+note:"Điều bạn muốn bác sĩ biết (không bắt buộc)",note_ph:"Thuốc đang dùng, dị ứng, câu hỏi…",agree:"Tôi đã đọc các lưu ý ở trên và tôi từ 20 tuổi trở lên.",
+err_pick:"Vui lòng chọn một mục cho mỗi câu hỏi.",err_time:"Vui lòng chọn ngày và giờ.",err_fill:"Vui lòng điền các mục được đánh dấu.",err_age:"Điều trị này chỉ dành cho người từ 20 tuổi trở lên.",err_agree:"Vui lòng đánh dấu vào ô xác nhận.",
+review_h:"Kiểm tra thông tin đặt lịch",r_place:"Hình thức",r_visit:"Loại khám",r_when:"Ngày giờ",r_name:"Họ tên",r_contact:"Liên hệ",review_note:"Phí khám và tiền thuốc thanh toán trong ngày khám.",
+done_h:"Đã nhận yêu cầu",done_p:"Cảm ơn bạn. Phòng khám sẽ liên hệ để xác nhận lịch hẹn.",demo:"Bản xem trước: chưa có dữ liệu nào được gửi đi.",
+cta_start:"Đặt lịch khám",cta_start_s:"Mất khoảng 2 phút",cta_next:"Tiếp tục",cta_confirm:"Xác nhận đặt lịch",cta_again:"Đặt lịch khác",step:"Bước {n} / 4",official:"Trang web chính thức (tiếng Nhật)"},
+
+ja:{brand_sub:"ゼップバウンド予約",tag:"内科 · 福岡県宇美町",h1:"医師と進める、ゼップバウンドの体重管理",
+lead:"週1回の注射を、医師が処方し経過を確認します。来院・オンライン診療のどちらもご予約いただけます。",
+chip1:"週1回",chip2:"医師が管理",chip3:"来院・オンライン",
+notice:"当院ではマンジャロの取り扱いを中止しました。現在は同じ有効成分（チルゼパチド）のゼップバウンドを処方しています。",
+about_h:"ゼップバウンドとは",about_fig:"チルゼパチド · 週1回の注射ペン",
+about_p1:"ゼップバウンド（一般名：チルゼパチド）は、GIPとGLP-1の2つの受容体に作用する注射製剤です。食欲を抑え、食事・運動とあわせて体重減少を助けます。",
+about_p2:"週に1回、ご自身で注射します。低用量から始め、体調を確認しながら段階的に調整します。効果には個人差があります。",
+for_h:"このような方に",for1:"医師の管理のもとで肥満治療を行いたい方",for2:"内臓脂肪が気になる方",for3:"医学的根拠のある方法を希望される方",
+for_note:"適応は医師が診察のうえ判断いたします。",
+flow_h:"治療の流れ",f1:"医師による診察・カウンセリング",f1d:"来院またはオンライン。",f2:"血液検査",f2d:"必要に応じて行います。",f3:"適応判断",f3d:"治療を開始できるか医師が判断します。",f4:"投与開始",f4d:"週1回の皮下注射。",f5:"定期フォローアップ",f5d:"安全性を重視し、用量は段階的に調整します。",
+price_h:"料金",price_sub:"自由診療です。表示はすべて税込価格です。",per:"1本（1週間分）",fee_first:"初診料",fee_follow:"再診料",
+price_note:"血液検査が必要な場合は別途費用がかかります。容量により在庫状況が異なります。",
+notes_h:"ご予約前にお読みください",
+n1h:"保険適用外です",n1:"ダイエット目的の場合は自由診療となり、診察代・薬剤費・血液検査料等は全て自己負担となります。",
+n2h:"治療を受けられない方",n2:"20歳未満の方、妊娠中の方、極度に痩せている方、糖尿病や癌などの病気をお持ちの方は、この自費治療を受けられません。最終的には医師が判断します。",
+n3h:"副作用について",n3:"吐き気や便秘・下痢などの消化器症状が出ることがあり、多くは数日で徐々に改善します。ごく稀に低血糖・胆嚢炎・肝障害・膵炎などが起こることがあります。症状が強い場合は減量や中断が必要なことがありますので、医師にご相談ください。",
+n4h:"返品はできません",n4:"冷蔵保存品のため、ご購入後は副作用などの理由でも返品いたしかねます。",
+n5h:"診察が必要です",n5:"必ず対面またはオンラインでの診察後にお渡しします。使用後の注射製剤と針は当院へお持ちください。こちらで廃棄いたします。",
+clinic_h:"クリニックについて",dr_name:"院長 小山 泰寛",dr_role:"こやま内科クリニック",
+clinic_p:"福岡市近郊・宇美町のクリニックです。生活習慣病と予防医学に力を入れ、医師・管理栄養士・トレーナーの3つの視点からサポートします。",
+g1:"受付",g2:"待合室",g3:"診察室",
+hours_h:"診療時間・アクセス",closed:"休診日：木曜午後・土曜午後・日曜・祝日",last:"最終受付は診療終了時間の15分前までです。",
+access_h:"住所",addr:"福岡県糟屋郡宇美町光正寺2-6-2",parking:"駐車場完備",map_btn:"Googleマップで見る",
+book_h:"ご予約",book_sub:"4ステップで完了。会員登録は不要です。",s1:"受診方法",s2:"日時",s3:"お客様情報",s4:"確認",
+q_where:"受診方法をお選びください",in_clinic:"来院",in_clinic_d:"福岡県宇美町",online:"オンライン診療",online_d:"スマートフォンから",
+q_first:"当院は初めてですか？",first:"初めて",first_d:"初診料 ¥3,000",follow:"受診したことがある",follow_d:"再診料 ¥1,000",
+q_date:"日付を選ぶ",q_time:"時間を選ぶ",pick_date:"日付を選ぶと、予約できる時間が表示されます。",am_l:"午前",pm_l:"午後",closed_day:"休診",
+name:"お名前（パスポート・在留カードと同じ表記）",dob:"生年月日",phone:"電話番号",email:"メールアドレス",jp:"日本語のレベル",jp0:"話せない",jp1:"少し話せる",jp2:"日常会話ができる",
+note:"医師に伝えたいこと（任意）",note_ph:"服用中のお薬、アレルギー、ご質問など",agree:"上記の注意事項を読みました。20歳以上です。",
+err_pick:"それぞれの質問で1つ選んでください。",err_time:"日付と時間を選んでください。",err_fill:"色のついた項目を入力してください。",err_age:"この治療は20歳以上の方が対象です。",err_agree:"チェックを入れてください。",
+review_h:"ご予約内容の確認",r_place:"受診方法",r_visit:"区分",r_when:"日時",r_name:"お名前",r_contact:"連絡先",review_note:"診察料とお薬代は当日のお支払いです。",
+done_h:"ご予約を受け付けました",done_p:"ありがとうございます。クリニックより確認のご連絡をいたします。",demo:"プレビュー版：まだ実際には送信されません。",
+cta_start:"予約する",cta_start_s:"約2分で完了",cta_next:"次へ",cta_confirm:"予約を確定する",cta_again:"もう一度予約する",step:"ステップ {n} / 4",official:"公式サイト（日本語）"}
+};
+const LOCALE={en:"en-US",zh:"zh-CN",ko:"ko-KR",vi:"vi-VN",ja:"ja-JP"};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let lang="en";
+const st={step:0,place:"",visit:"",date:null,time:""};
+const t=k=>(T[lang][k]??T.en[k]??k);
+
+function pickLang(){
+  let v=null; try{v=localStorage.getItem("kc_lang")}catch(e){}
+  if(!v){const n=(navigator.language||"en").toLowerCase().slice(0,2); v=T[n]?n:"en"}
+  return T[v]?v:"en";
+}
+function applyLang(){
+  document.documentElement.lang=LOCALE[lang].slice(0,2);
+  $$("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  $$("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
+  const wf=new Intl.DateTimeFormat(LOCALE[lang],{weekday:"short"});
+  $$("[data-d]").forEach(e=>{const d=new Date(2026,0,4+ +e.dataset.d);e.textContent=wf.format(d)}); // 2026-01-04 is a Sunday
+  $("#lang").value=lang;
+  renderDays(); renderSlots(); renderReview(); renderBar();
+}
+
+/* opening hours → slots (last reception is 15 min before closing) */
+function slotsFor(d){
+  const w=d.getDay(), mk=(a,b)=>{const r=[];for(let m=a;m<=b;m+=30)r.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"));return r};
+  if(w===0)return{am:[],pm:[]};
+  if(w===4||w===6)return{am:mk(540,750),pm:[]};
+  return{am:mk(540,720),pm:mk(840,1050)};
+}
+function dayList(){const a=[],b=new Date();b.setHours(0,0,0,0);for(let i=1;i<=21;i++){const d=new Date(b);d.setDate(b.getDate()+i);a.push(d)}return a}
+const key=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+function renderDays(){
+  const wf=new Intl.DateTimeFormat(LOCALE[lang],{weekday:"short"}), mf=new Intl.DateTimeFormat(LOCALE[lang],{month:"short"});
+  $("#days").innerHTML=dayList().map(d=>{
+    const closed=d.getDay()===0, sel=st.date&&key(st.date)===key(d);
+    return `<button type="button" class="day${sel?" sel":""}" data-k="${d.getTime()}" ${closed?"disabled":""} aria-pressed="${!!sel}"><small>${wf.format(d)}</small><b>${d.getDate()}</b><i>${closed?t("closed_day"):mf.format(d)}</i></button>`}).join("");
+}
+function renderSlots(){
+  const box=$("#slots");
+  if(!st.date){box.innerHTML=`<p class="hint">${t("pick_date")}</p>`;return}
+  const s=slotsFor(st.date), grp=(l,a)=>a.length?`<p class="slot-h">${l}</p><div class="slots">${a.map(x=>`<button type="button" class="slot${st.time===x?" sel":""}" data-t="${x}" aria-pressed="${st.time===x}">${x}</button>`).join("")}</div>`:"";
+  box.innerHTML=grp(t("am_l"),s.am)+grp(t("pm_l"),s.pm);
+}
+function whenText(){
+  if(!st.date||!st.time)return"";
+  return new Intl.DateTimeFormat(LOCALE[lang],{weekday:"short",month:"short",day:"numeric"}).format(st.date)+" · "+st.time;
+}
+function renderReview(){
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const rows=[["r_place",st.place?t(st.place==="clinic"?"in_clinic":"online"):""],["r_visit",st.visit?t(st.visit==="first"?"first":"follow"):""],
+    ["r_when",whenText()],["r_name",$("#f-name").value.trim()],["r_contact",[$("#f-phone").value.trim(),$("#f-email").value.trim()].filter(Boolean).join("\n")]];
+  const h=rows.map(r=>`<li><span>${t(r[0])}</span><b>${esc(r[1]).replace(/\n/g,"<br>")}</b></li>`).join("");
+  $("#review").innerHTML=h; $("#review2").innerHTML=h;
+}
+function renderBar(){
+  const s=st.step, L=$("#cta-l"), S=$("#cta-s");
+  $$(".pane").forEach(p=>p.classList.toggle("on",+p.dataset.pane===(s===0?1:s)));
+  $$("#steps li").forEach((li,i)=>{li.classList.toggle("on",i+1===Math.max(1,s)&&s<5);li.classList.toggle("done",i+1<s)});
+  $("#back").classList.toggle("on",s>=2&&s<=4);
+  if(s===0){L.textContent=t("cta_start");S.textContent=t("cta_start_s")}
+  else if(s<=3){L.textContent=t("cta_next");S.textContent=t("step").replace("{n}",s)+(s>=2&&whenText()?" · "+whenText():"")}
+  else if(s===4){L.textContent=t("cta_confirm");S.textContent=whenText()}
+  else{L.textContent=t("cta_again");S.textContent=""}
+  S.style.display=S.textContent?"":"none";
+}
+function showErr(k){const e=$("#err");e.textContent=k?t(k):"";e.classList.toggle("on",!!k);if(k)e.scrollIntoView({block:"center",behavior:"smooth"})}
+function toBook(){$("#book").scrollIntoView({behavior:"smooth",block:"start"})}
+function validate(){
+  if(st.step===1){return st.place&&st.visit?"":"err_pick"}
+  if(st.step===2){return st.date&&st.time?"":"err_time"}
+  if(st.step===3){
+    let bad=false;const req={name:v=>v.trim().length>1,dob:v=>!!v,phone:v=>v.replace(/\D/g,"").length>=8,email:v=>/^\S+@\S+\.\S+$/.test(v.trim())};
+    for(const k in req){const f=$(`.field[data-f="${k}"]`),ok=req[k]($("#f-"+k).value);f.classList.toggle("bad",!ok);if(!ok)bad=true}
+    if(bad)return"err_fill";
+    const b=new Date($("#f-dob").value),n=new Date();let age=n.getFullYear()-b.getFullYear();
+    if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))age--;
+    if(age<20){$('.field[data-f="dob"]').classList.add("bad");return"err_age"}
+    const ag=$("#f-agree").checked;$("#agree-wrap").classList.toggle("bad",!ag);
+    return ag?"":"err_agree";
+  }
+  return"";
+}
+$("#cta").addEventListener("click",()=>{
+  if(st.step===0){st.step=1;renderBar();toBook();return}
+  if(st.step===5){Object.assign(st,{step:1,place:"",visit:"",date:null,time:""});$$("#book input[type=radio]").forEach(r=>r.checked=false);
+    ["name","dob","phone","email","note"].forEach(k=>$("#f-"+k).value="");$("#f-agree").checked=false;renderDays();renderSlots();renderBar();toBook();return}
+  const r=$("#book").getBoundingClientRect();
+  if(r.top>innerHeight*0.6||r.bottom<120){toBook();return}
+  const e=validate(); if(e){showErr(e);return}
+  showErr(""); st.step++; renderReview(); renderBar(); toBook();
+});
+$("#back").addEventListener("click",()=>{if(st.step>1){showErr("");st.step--;renderBar();toBook()}});
+$("#book").addEventListener("change",e=>{
+  if(e.target.name==="place")st.place=e.target.value;
+  if(e.target.name==="visit")st.visit=e.target.value;
+  if(st.step===0)st.step=1;
+  showErr("");renderBar();
+});
+$("#days").addEventListener("click",e=>{const b=e.target.closest(".day");if(!b||b.disabled)return;st.date=new Date(+b.dataset.k);st.time="";showErr("");renderDays();renderSlots();renderBar()});
+$("#slots").addEventListener("click",e=>{const b=e.target.closest(".slot");if(!b)return;st.time=b.dataset.t;showErr("");renderSlots();renderBar()});
+$("#lang").addEventListener("change",e=>{lang=e.target.value;try{localStorage.setItem("kc_lang",lang)}catch(_){}applyLang()});
+lang=pickLang(); applyLang();
+</script>
+</body>
+</html>
