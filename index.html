@@ -207,6 +207,7 @@ details p{padding:0 18px 18px;font-size:14.5px;color:var(--bark)}
   border-bottom:3px solid var(--leaf-deep);transform:rotate(-45deg)}
 .done h3{font-family:var(--serif);font-weight:400;font-size:25px;color:var(--leaf-ink);margin-bottom:8px}
 .done p{color:var(--bark);font-size:15px}
+.pv{margin:0 0 16px}.pv .btn-o{display:inline-flex;padding:8px 18px}
 .demo{display:inline-block;margin:16px 0;padding:8px 14px;border-radius:10px;background:var(--warn-bg);color:var(--warn);font-size:13px;font-weight:500}
 
 footer{padding:44px 20px 30px;text-align:center;font-size:13px;color:var(--muted)}
@@ -385,6 +386,7 @@ footer a{color:var(--leaf-deep);font-weight:500}
             <p data-i="done_p"></p>
             <p class="refno"><span data-i="ref_l"></span><b id="ref"></b></p>
             <p class="demo" id="demo" data-i="demo"></p>
+            <p class="pv" hidden><a class="btn-o" href="admin.html">管理画面でこの予約を見る（プレビュー用）</a></p>
             <ul class="review" id="review2" style="text-align:left"></ul>
           </div>
         </div>
@@ -398,6 +400,7 @@ footer a{color:var(--leaf-deep);font-weight:500}
     <img src="images/logo.svg" alt="">
     <p>こやま内科クリニック · Koyama Internal Medicine Clinic</p>
     <p><a href="https://koyama-naika.com/" target="_blank" rel="noopener" data-i="official"></a></p>
+    <p class="pv" hidden style="margin-top:14px"><a href="admin.html">管理画面（プレビュー用）</a></p>
   </footer>
 </div>
 
@@ -704,6 +707,7 @@ $("#slots").addEventListener("click",e=>{const b=e.target.closest(".slot");if(!b
 $("#lang").addEventListener("change",e=>{lang=e.target.value;try{localStorage.setItem("kc_lang",lang)}catch(_){}applyLang()});
 lang=pickLang(); applyLang();
 KC.availability().then(a=>{AV=a;renderDays();renderSlots()});
+KC.detect().then(m=>{if(m==="demo")$$(".pv").forEach(e=>e.hidden=false)});
 </script>
 </body>
 </html>
