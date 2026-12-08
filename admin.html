@@ -152,6 +152,14 @@ dd a{color:var(--leaf-deep);font-weight:600}
 .f input:focus,.f select:focus,.f textarea:focus,.in:focus{outline:none;border-color:var(--leaf);background:#fff}
 .acts{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
 .acts .sp{flex:1}
+.mailrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 12px 10px 14px;border-radius:14px;background:var(--sky);color:var(--sky-ink);font-size:13.5px;font-weight:600}
+.mailrow.sent{background:var(--moss);color:var(--leaf-ink)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.ref{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--cream)}
+.ref summary{cursor:pointer;padding:10px 14px;font-size:13.5px;font-weight:700;color:var(--bark)}
+.ref pre{white-space:pre-wrap;font:inherit;font-size:13.5px;padding:0 14px 14px;color:var(--bark);margin:0}
+.mnote{font-size:13px;color:var(--muted);margin-top:12px}
+.msg.ok{color:var(--leaf-ink);background:var(--moss)}
 .msg{font-size:13.5px;color:var(--warn);background:var(--warn-bg);border-radius:10px;padding:10px 12px;margin-top:12px}
 
 .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:18px}
@@ -267,6 +275,26 @@ dd a{color:var(--leaf-deep);font-weight:600}
         <p class="d">同じ時間に何人まで予約を受けるかを決めます。上限に達した時間は、予約サイトで選べなくなります。</p>
         <div class="addrow"><input type="number" class="in" id="cap" min="1" max="20" inputmode="numeric" aria-label="受付人数"><button class="btn pri" id="cap-save">保存</button></div>
       </div>
+      <div class="card" id="mailcard">
+        <h2>メール送信の設定</h2>
+        <p class="d" id="mc-state"></p>
+        <div id="mc-form">
+          <div class="two">
+            <div class="f"><label class="lbl" for="mc-host">送信サーバー（SMTP）</label><input id="mc-host" placeholder="例：smtp.gmail.com" autocomplete="off"></div>
+            <div class="f"><label class="lbl" for="mc-port">ポート</label><input id="mc-port" inputmode="numeric" placeholder="465"></div>
+          </div>
+          <div class="two">
+            <div class="f"><label class="lbl" for="mc-user">ユーザー名（多くはメールアドレス）</label><input id="mc-user" autocomplete="off"></div>
+            <div class="f"><label class="lbl" for="mc-pass">パスワード</label><input id="mc-pass" type="password" autocomplete="new-password"></div>
+          </div>
+          <div class="two">
+            <div class="f"><label class="lbl" for="mc-name">差出人の名前</label><input id="mc-name"></div>
+            <div class="f"><label class="lbl" for="mc-from">差出人アドレス（空ならユーザー名と同じ）</label><input id="mc-from" type="email" autocomplete="off"></div>
+          </div>
+          <div class="acts" style="margin-top:14px"><button class="btn pri" id="mc-save">保存</button><span class="sp"></span><input type="email" class="in" id="mc-to" placeholder="テスト送信先のアドレス" style="width:auto;flex:1;min-width:180px" aria-label="テスト送信先"><button class="btn" id="mc-test">テスト送信</button></div>
+          <p class="msg" id="mc-msg" hidden></p>
+        </div>
+      </div>
     </section>
   </div>
 </div>
@@ -292,6 +320,22 @@ dd a{color:var(--leaf-deep);font-weight:600}
     <div class="f"><label class="lbl" for="a-memo">院内メモ</label><textarea id="a-memo"></textarea></div>
     <div class="acts"><span class="sp"></span><button type="button" class="btn" data-close>やめる</button><button class="btn pri">登録する</button></div>
   </form>
+</dialog>
+
+<dialog id="dlg-mail"><button class="x" data-close aria-label="閉じる">×</button>
+  <div class="dlg">
+    <h2>予約確定メール</h2><p class="meta" id="m-meta"></p>
+    <div class="two">
+      <div class="f"><label class="lbl" for="m-to">宛先</label><input id="m-to" type="email"></div>
+      <div class="f"><label class="lbl" for="m-lang">メールの言語</label><select id="m-lang"><option value="en">English</option><option value="zh">中文</option><option value="ko">한국어</option><option value="vi">Tiếng Việt</option><option value="ja">日本語</option></select></div>
+    </div>
+    <div class="f"><label class="lbl" for="m-sub">件名</label><input id="m-sub"></div>
+    <div class="f"><label class="lbl" for="m-body">本文（送る前に書き換えられます）</label><textarea id="m-body" style="min-height:260px;font-size:14.5px;line-height:1.55"></textarea></div>
+    <details class="ref"><summary>日本語での内容（参考）</summary><pre id="m-ja"></pre></details>
+    <p class="mnote" id="m-mode"></p>
+    <p class="msg" id="m-msg" hidden></p>
+    <div class="acts"><button type="button" class="btn" id="m-copy">本文をコピー</button><span class="sp"></span><button type="button" class="btn" id="m-app">メールソフトで開く</button><button type="button" class="btn pri" id="m-send">送信する</button></div>
+  </div>
 </dialog>
 
 <script src="store.js"></script>
@@ -377,7 +421,7 @@ async function load(){
   const [a,b]=await Promise.all([KC.list(),KC.getSettings()]);
   if(a.error==="auth"||b.error==="auth"){return boot()}
   if(a.bookings){all=a.bookings;detectNew()} if(b.settings)settings=b.settings;
-  render(); renderSettings();
+  render(); renderSettings(); loadMail();
 }
 function matches(b){
   const q=$("#q").value.trim().toLowerCase(), p=$("#period").value, t=today();
@@ -422,6 +466,7 @@ function openDetail(id){
       <dt>日本語</dt><dd>${JP[b.jp]||"—"}</dd>
       <dt>伝えたいこと</dt><dd>${esc(b.note)||"—"}</dd>
     </dl>
+    <div class="mailrow${b.mailedAt?" sent":""}"><span>${b.mailedAt?"確定メール送信済み（"+fmtDT(b.mailedAt)+"）":b.email?"確定メールはまだ送っていません":"メールアドレスの登録がありません"}</span><button type="button" class="btn pri" id="d-mail" ${b.email?"":"disabled"}>${b.mailedAt?"もう一度送る":"予約確定メールを送る"}</button></div>
     <span class="lbl">状態</span>
     <div class="sts" id="d-st">${Object.keys(ST).map(k=>`<button type="button" data-v="${k}" class="${b.status===k?"on":""}">${ST[k]}</button>`).join("")}</div>
     <div class="two">
@@ -440,6 +485,7 @@ $("#dlg").addEventListener("click",async e=>{
     const r=await KC.update(cur.id,{status:$("#d-st .on").dataset.v,date:$("#d-date").value||cur.date,time:$("#d-time").value,memo:$("#d-memo").value});
     if(await guard(r))return; $("#dlg").close(); toast("保存しました"); load();
   }
+  if(e.target.id==="d-mail"){$("#dlg").close();openMail(cur);return}
   if(e.target.id==="d-del"){
     if(!confirm(cur.name+" さんの予約を削除します。元に戻せません。よろしいですか？"))return;
     const r=await KC.remove(cur.id); if(await guard(r))return; $("#dlg").close(); toast("削除しました"); load();
@@ -491,6 +537,159 @@ $("#cap-save").addEventListener("click",()=>{settings.capacity=Math.min(20,Math.
 
 $("#login-f").addEventListener("submit",async e=>{e.preventDefault();const r=await KC.login($("#pw").value);$("#login-msg").hidden=!r.error;if(!r.error){$("#pw").value="";boot()}});
 $("#logout").addEventListener("click",()=>{KC.logout();boot()});
+
+/* ---- 予約確定メール ---- */
+const fmtDT=s=>{const d=new Date(s);return (d.getMonth()+1)+"/"+d.getDate()+" "+pad(d.getHours())+":"+pad(d.getMinutes())};
+const MLOC={en:"en-US",zh:"zh-CN",ko:"ko-KR",vi:"vi-VN",ja:"ja-JP"};
+const MAP_URL="https://www.google.com/maps/search/?api=1&query=%E3%81%93%E3%82%84%E3%81%BE%E5%86%85%E7%A7%91%E3%82%AF%E3%83%AA%E3%83%8B%E3%83%83%E3%82%AF+%E5%AE%87%E7%BE%8E%E7%94%BA";
+const MT={
+en:{s:"Your appointment is confirmed | Koyama Internal Medicine Clinic",b:v=>`Dear ${v.name},
+
+Thank you for booking with Koyama Internal Medicine Clinic. Your appointment is confirmed.
+
+Date and time: ${v.when} (Japan time)
+Visit: ${v.online?"Online consultation":"At the clinic"}
+Booking number: ${v.ref}
+
+${v.online?"We will contact you separately with details on how to join the online consultation.":"Address: 2-6-2 Koshoji, Umi-machi, Kasuya-gun, Fukuoka 811-2123, Japan\nMap: "+MAP_URL+"\nParking is available."}
+
+Consultation fee: ¥${v.fee} (tax included). The medicine is charged separately.
+This treatment is not covered by health insurance.
+
+To change or cancel your appointment, please call 092-410-0127 (from overseas: +81-92-410-0127).
+
+Koyama Internal Medicine Clinic
+https://koyama-naika.com/`},
+zh:{s:"预约已确认｜小山内科诊所（Koyama Internal Medicine Clinic）",b:v=>`${v.name} 您好：
+
+感谢您预约小山内科诊所。您的预约已确认。
+
+日期时间：${v.when}（日本时间）
+就诊方式：${v.online?"线上问诊":"到院就诊"}
+预约编号：${v.ref}
+
+${v.online?"线上问诊的参加方法，诊所将另行与您联系。":"地址：福冈县糟屋郡宇美町光正寺 2-6-2（邮编 811-2123）\n地图："+MAP_URL+"\n设有停车场。"}
+
+诊察费：${v.fee} 日元（含税），药费另计。
+本治疗不适用医疗保险。
+
+如需更改或取消预约，请致电 092-410-0127（海外拨打：+81-92-410-0127）。
+
+小山内科诊所 Koyama Internal Medicine Clinic
+https://koyama-naika.com/`},
+ko:{s:"예약이 확정되었습니다｜고야마 내과 클리닉",b:v=>`${v.name} 님,
+
+고야마 내과 클리닉을 예약해 주셔서 감사합니다. 예약이 확정되었습니다.
+
+날짜·시간: ${v.when} (일본 시간)
+진료 방법: ${v.online?"온라인 진료":"내원 진료"}
+예약 번호: ${v.ref}
+
+${v.online?"온라인 진료 참여 방법은 클리닉에서 별도로 연락드리겠습니다.":"주소: 후쿠오카현 가스야군 우미마치 고쇼지 2-6-2 (우편번호 811-2123)\n지도: "+MAP_URL+"\n주차장이 있습니다."}
+
+진찰료: ${v.fee}엔 (세금 포함). 약값은 별도입니다.
+이 치료는 건강보험이 적용되지 않습니다.
+
+예약 변경·취소는 092-410-0127 (해외에서는 +81-92-410-0127)로 전화해 주세요.
+
+고야마 내과 클리닉 Koyama Internal Medicine Clinic
+https://koyama-naika.com/`},
+vi:{s:"Lịch hẹn của bạn đã được xác nhận | Phòng khám Nội khoa Koyama",b:v=>`Kính gửi ${v.name},
+
+Cảm ơn bạn đã đặt lịch tại Phòng khám Nội khoa Koyama. Lịch hẹn của bạn đã được xác nhận.
+
+Ngày giờ: ${v.when} (giờ Nhật Bản)
+Hình thức: ${v.online?"Khám trực tuyến":"Khám tại phòng khám"}
+Mã đặt lịch: ${v.ref}
+
+${v.online?"Phòng khám sẽ liên hệ riêng với bạn về cách tham gia buổi khám trực tuyến.":"Địa chỉ: 2-6-2 Koshoji, Umi-machi, Kasuya-gun, Fukuoka 811-2123, Nhật Bản\nBản đồ: "+MAP_URL+"\nCó bãi đỗ xe."}
+
+Phí khám: ${v.fee} yên (đã gồm thuế). Tiền thuốc tính riêng.
+Điều trị này không được bảo hiểm y tế chi trả.
+
+Để đổi hoặc hủy lịch hẹn, vui lòng gọi 092-410-0127 (từ nước ngoài: +81-92-410-0127).
+
+Phòng khám Nội khoa Koyama (Koyama Internal Medicine Clinic)
+https://koyama-naika.com/`},
+ja:{s:"ご予約が確定しました｜こやま内科クリニック",b:v=>`${v.name} 様
+
+こやま内科クリニックをご予約いただきありがとうございます。ご予約が確定しました。
+
+日時：${v.when}（日本時間）
+受診方法：${v.online?"オンライン診療":"来院"}
+予約番号：${v.ref}
+
+${v.online?"オンライン診療の参加方法は、当院より別途ご連絡いたします。":"住所：〒811-2123 福岡県糟屋郡宇美町光正寺2-6-2\n地図："+MAP_URL+"\n駐車場がございます。"}
+
+診察料：${v.fee}円（税込）。お薬代は別途かかります。
+この治療は保険適用外です。
+
+ご予約の変更・キャンセルは、お電話（092-410-0127）でご連絡ください。
+
+こやま内科クリニック
+https://koyama-naika.com/`}};
+function mailTemplate(b,lang){
+  const L=MT[lang]||MT.en, when=new Intl.DateTimeFormat(MLOC[lang]||"en-US",{year:"numeric",month:"long",day:"numeric",weekday:"long"}).format(new Date(b.date+"T00:00:00"))+" "+b.time;
+  return {subject:L.s,body:L.b({name:b.name,when,ref:b.ref,online:b.place==="online",fee:b.visit==="follow"?"1,000":"3,000"})};
+}
+let mailInfo={configured:false}, mcur=null;
+async function loadMail(){
+  mailInfo=await KC.mailStatus();
+  const demo=!!mailInfo.demo;
+  $("#mc-form").hidden=demo;
+  $("#mc-state").textContent=demo?"プレビュー版ではこの画面から直接は送信できません。確定メールは「メールソフトで開く」で送ります。"
+    :mailInfo.configured?"設定済みです。確定メールはこの画面から直接送信されます（差出人："+(mailInfo.from||mailInfo.user)+"）。"
+    :"まだ設定されていません。設定すると、確定メールをこの画面から直接送信できます。未設定の間は「メールソフトで開く」で送れます。";
+  if(!demo&&document.activeElement.closest("#mc-form")==null){
+    $("#mc-host").value=mailInfo.host||"";$("#mc-port").value=mailInfo.port||465;$("#mc-user").value=mailInfo.user||"";
+    $("#mc-name").value=mailInfo.fromName||"";$("#mc-from").value=mailInfo.from||"";
+    $("#mc-pass").placeholder=mailInfo.hasPass?"登録済み（変えるときだけ入力）":"";
+  }
+}
+function mcMsg(t,ok){const e=$("#mc-msg");e.textContent=t;e.hidden=!t;e.classList.toggle("ok",!!ok)}
+$("#mc-save").addEventListener("click",async()=>{
+  const r=await KC.saveMailConfig({host:$("#mc-host").value,port:$("#mc-port").value,user:$("#mc-user").value,pass:$("#mc-pass").value,fromName:$("#mc-name").value,from:$("#mc-from").value});
+  if(r.error){mcMsg(r.error==="invalid"?"差出人アドレスの形式が正しくありません。":"保存できませんでした。");return}
+  $("#mc-pass").value="";mcMsg("保存しました。「テスト送信」で届くか確認してください。",true);loadMail();
+});
+$("#mc-test").addEventListener("click",async()=>{
+  const to=$("#mc-to").value.trim(); if(!to){mcMsg("テスト送信先のアドレスを入れてください。");return}
+  mcMsg("送信中…",true);const r=await KC.testMail(to);
+  mcMsg(r.error?(r.error==="noconfig"?"先に送信サーバー・ユーザー名・パスワードを保存してください。":"送信できませんでした。"+(r.detail||"")):"テストメールを送信しました。届いているか確認してください。",!r.error);
+});
+function fillMail(){const t=mailTemplate(mcur,$("#m-lang").value);$("#m-sub").value=t.subject;$("#m-body").value=t.body;$("#m-ja").textContent=mailTemplate(mcur,"ja").body}
+function openMail(b){
+  mcur=b;
+  $("#m-meta").textContent=b.name+"　"+dfmt(b.date)+" "+b.time+"　予約番号 "+b.ref;
+  $("#m-to").value=b.email||"";$("#m-lang").value=MT[b.lang]?b.lang:"ja";fillMail();
+  $("#m-msg").hidden=true;
+  $("#m-send").hidden=!mailInfo.configured;
+  $("#m-app").classList.toggle("pri",!mailInfo.configured);
+  $("#m-mode").textContent=mailInfo.configured?"「送信する」を押すと、"+(mailInfo.from||mailInfo.user)+" から送信され、予約の状態が「確定」になります。"
+    :"「メールソフトで開く」を押すと、このパソコンのメールソフトに宛先・件名・本文が入った状態で開きます。そこから送信してください。";
+  $("#dlg-mail").showModal();
+}
+$("#m-lang").addEventListener("change",fillMail);
+function mailErr(t){const e=$("#m-msg");e.textContent=t;e.hidden=!t}
+$("#m-send").addEventListener("click",async()=>{
+  const bt=$("#m-send"); if(bt.disabled)return; bt.disabled=true; bt.textContent="送信中…";
+  const r=await KC.sendMail(mcur.id,{to:$("#m-to").value.trim(),subject:$("#m-sub").value,text:$("#m-body").value});
+  bt.disabled=false; bt.textContent="送信する";
+  if(r.error==="auth"){await boot();return}
+  if(r.error){mailErr(r.error==="invalid"?"宛先・件名・本文を確認してください。":"送信できませんでした。"+(r.detail||"通信を確認してください。"));return}
+  $("#dlg-mail").close(); toast("確定メールを送信しました"); load();
+});
+$("#m-app").addEventListener("click",()=>{
+  const to=$("#m-to").value.trim(); if(!to){mailErr("宛先を入れてください。");return}
+  const id=mcur.id;
+  location.href="mailto:"+encodeURIComponent(to)+"?subject="+encodeURIComponent($("#m-sub").value)+"&body="+encodeURIComponent($("#m-body").value);
+  setTimeout(async()=>{
+    if(!confirm("メールソフトから送信しましたか？\nOKを押すと、この予約を「確定・メール送信済み」にします。"))return;
+    const r=await KC.update(id,{status:"confirmed",mailed:true}); if(await guard(r))return;
+    $("#dlg-mail").close(); toast("確定・メール送信済みにしました"); load();
+  },1200);
+});
+$("#m-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("#m-body").value);toast("本文をコピーしました")}catch(e){$("#m-body").select();toast("本文を選択しました。コピーしてください")}});
 
 /* ---- 新着予約のポップアップ通知 ---- */
 let known=null, popN=0, soundOn=true, actx=null, polling=false;

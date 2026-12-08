@@ -22,7 +22,7 @@ const KC = (() => {
       const h = {}; if (data) h["Content-Type"] = "application/json"; if (auth) h.Authorization = "Bearer " + tok();
       const r = await fetch(url, { method, headers: h, body: data ? JSON.stringify(data) : undefined, cache: "no-store" });
       let j = {}; try { j = await r.json(); } catch (e) {}
-      if (!r.ok) { if (r.status === 401 && auth) setTok(""); return { error: j.error || "http" + r.status }; }
+      if (!r.ok) { if (r.status === 401 && auth) setTok(""); return { error: j.error || "http" + r.status, detail: j.detail || "" }; }
       return j;
     } catch (e) { return { error: "network" }; }
   }
@@ -72,12 +72,21 @@ const KC = (() => {
     async update(id, patch) {
       if (await detect() === "server") return api("PATCH", "api/admin/bookings/" + id, patch, true);
       const list = ls.get(LS_B, []), r = list.find(x => x.id === id); if (!r) return { error: "notfound" };
+      patch = Object.assign({}, patch); if (patch.mailed) { patch.mailedAt = new Date().toISOString(); } delete patch.mailed;
       Object.assign(r, patch, { updatedAt: new Date().toISOString() }); ls.set(LS_B, list); return { booking: r };
     },
     async remove(id) {
       if (await detect() === "server") return api("DELETE", "api/admin/bookings/" + id, null, true);
       ls.set(LS_B, ls.get(LS_B, []).filter(x => x.id !== id)); return { ok: true };
     },
+    // ---- メール ----
+    async mailStatus() {
+      if (await detect() === "server") { const r = await api("GET", "api/admin/mailconfig", null, true); return r.error ? { configured: false } : r; }
+      return { configured: false, demo: true };
+    },
+    async saveMailConfig(c) { return api("PUT", "api/admin/mailconfig", c, true); },
+    async testMail(to) { return api("POST", "api/admin/mailtest", { to }, true); },
+    async sendMail(id, m) { return api("POST", "api/admin/bookings/" + id + "/mail", m, true); },
     async getSettings() {
       if (await detect() === "server") return api("GET", "api/admin/settings", null, true);
       return { settings: defS() };

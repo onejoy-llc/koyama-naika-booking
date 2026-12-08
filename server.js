@@ -4,6 +4,8 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const tls = require("tls");
+const net = require("net");
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT) || 8843;
@@ -57,6 +59,75 @@ function newRecord(b, source) {
     jp: ["jp0", "jp1", "jp2"].includes(b.jp) ? b.jp : "", lang: ["en", "zh", "ko", "vi", "ja"].includes(b.lang) ? b.lang : "",
     note: str(b.note, 1000), memo: str(b.memo, 1000)
   };
+}
+
+// ---- メール送信（追加インストール不要の簡易SMTP。ポート465のSSL接続に対応）----
+const okAddr = s => typeof s === "string" && s.length <= 200 && /^[^\s<>"',;:\\]+@[^\s<>"',;:\\@]+\.[^\s<>"',;:\\@]+$/.test(s);
+const b64 = s => Buffer.from(s, "utf8").toString("base64");
+function encWord(s) { // 日本語などを含む件名・差出人名をメール用に変換
+  s = String(s).replace(/[\r\n"<>]/g, " ").trim();
+  if (/^[\x20-\x7e]*$/.test(s)) return s;
+  const out = []; let cur = "";
+  for (const ch of s) { if (Buffer.byteLength(cur + ch) > 39) { out.push(cur); cur = ""; } cur += ch; }
+  if (cur) out.push(cur);
+  return out.map(x => "=?UTF-8?B?" + b64(x) + "?=").join("\r\n ");
+}
+const mailConf = () => Object.assign({ host: "", port: 465, user: "", pass: "", from: "", fromName: "Koyama Internal Medicine Clinic" }, conf.smtp || {});
+const mailReady = () => { const m = mailConf(); return !!(m.host && m.user && m.pass); };
+const mailPublic = () => { const m = mailConf(); return { configured: mailReady(), host: m.host, port: m.port, user: m.user, from: m.from, fromName: m.fromName, hasPass: !!m.pass }; };
+function smtpSend(to, subject, text) {
+  const m = mailConf(), from = m.from || m.user, port = Number(m.port) || 465;
+  const local = ["localhost", "127.0.0.1"].includes(m.host); // 動作テスト用
+  return new Promise((resolve, reject) => {
+    if (!okAddr(to) || !okAddr(from)) return reject(new Error("アドレスの形式が正しくありません"));
+    if (port !== 465 && !local) return reject(new Error("ポートは465（SSL）を指定してください"));
+    const sock = local ? net.connect({ host: m.host, port }) : tls.connect({ host: m.host, port, servername: m.host });
+    let buf = "", cur = [], queue = [], waiter = null, done = false;
+    const fail = e => { if (done) return; done = true; sock.destroy(); reject(e); };
+    sock.setEncoding("utf8");
+    sock.setTimeout(20000, () => fail(new Error("メールサーバーから応答がありません")));
+    sock.on("error", e => fail(new Error("メールサーバーに接続できません（" + (e.code || e.message) + "）")));
+    sock.on("close", () => fail(new Error("接続が切れました")));
+    sock.on("data", d => {
+      buf += d; let i;
+      while ((i = buf.indexOf("\r\n")) >= 0) {
+        const l = buf.slice(0, i); buf = buf.slice(i + 2); cur.push(l);
+        if (/^\d{3} /.test(l)) { const r = cur.join(" "); cur = []; if (waiter) { const w = waiter; waiter = null; w(r); } else queue.push(r); }
+      }
+    });
+    const read = () => new Promise(r => { if (queue.length) r(queue.shift()); else waiter = r; });
+    const cmd = async (c, ok, label) => {
+      if (c != null) sock.write(c + "\r\n");
+      const r = await read();
+      if (!ok.includes(r.slice(0, 3))) throw new Error((label || "送信エラー") + "：" + r.slice(0, 160));
+      return r;
+    };
+    const body = b64(String(text).replace(/\r?\n/g, "\r\n")).replace(/.{76}/g, "$&\r\n");
+    const msg = [
+      "From: " + (m.fromName ? encWord(m.fromName) + " " : "") + "<" + from + ">",
+      "To: <" + to + ">",
+      "Subject: " + encWord(String(subject).slice(0, 200)),
+      "Date: " + new Date().toUTCString().replace("GMT", "+0000"),
+      "Message-ID: <" + crypto.randomBytes(12).toString("hex") + "@" + from.split("@")[1] + ">",
+      "MIME-Version: 1.0", "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", body
+    ].join("\r\n");
+    sock.once(local ? "connect" : "secureConnect", async () => {
+      try {
+        await cmd(null, ["220"]);
+        await cmd("EHLO localhost", ["250"]);
+        if (m.pass) {
+          await cmd("AUTH LOGIN", ["334"], "ログイン方式が使えません");
+          await cmd(b64(m.user), ["334"], "ユーザー名が受け付けられません");
+          await cmd(b64(m.pass), ["235"], "ユーザー名かパスワードが違います");
+        }
+        await cmd("MAIL FROM:<" + from + ">", ["250"], "差出人が受け付けられません");
+        await cmd("RCPT TO:<" + to + ">", ["250", "251"], "宛先が受け付けられません");
+        await cmd("DATA", ["354"]);
+        await cmd(msg + "\r\n.", ["250"]);
+        done = true; sock.end("QUIT\r\n"); resolve();
+      } catch (e) { fail(e); }
+    });
+  });
 }
 
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon" };
@@ -117,6 +188,34 @@ async function api(req, res, p) {
       list.push(rec); writeJson(F_BOOK, list);
       return send(res, 200, { booking: rec });
     }
+    if (p === "/api/admin/mailconfig" && m === "GET") return send(res, 200, mailPublic());
+    if (p === "/api/admin/mailconfig" && m === "PUT") {
+      const b = await body(req), old = mailConf();
+      const nx = { host: str(b.host, 120), port: parseInt(b.port, 10) || 465, user: str(b.user, 200), pass: b.pass ? String(b.pass).slice(0, 200) : old.pass, from: str(b.from, 200), fromName: str(b.fromName, 80) };
+      if (nx.from && !okAddr(nx.from)) return send(res, 400, { error: "invalid" });
+      conf.smtp = nx; writeJson(F_CONF, conf);
+      return send(res, 200, mailPublic());
+    }
+    if (p === "/api/admin/mailtest" && m === "POST") {
+      const b = await body(req);
+      if (!mailReady() && !["localhost", "127.0.0.1"].includes(mailConf().host)) return send(res, 400, { error: "noconfig" });
+      try { await smtpSend(str(b.to, 200), "テスト送信（こやま内科クリニック 予約管理）", "このメールは予約管理画面からのテスト送信です。\nThis is a test message from the booking admin."); }
+      catch (e) { return send(res, 502, { error: "mail", detail: e.message }); }
+      return send(res, 200, { ok: true });
+    }
+    const mx = p.match(/^\/api\/admin\/bookings\/([0-9a-f]+)\/mail$/);
+    if (mx && m === "POST") { // 予約確定メールを送る
+      const b = await body(req), list = getBookings(), r = list.find(x => x.id === mx[1]);
+      if (!r) return send(res, 404, { error: "notfound" });
+      if (!mailReady() && !["localhost", "127.0.0.1"].includes(mailConf().host)) return send(res, 400, { error: "noconfig" });
+      const subject = str(b.subject, 200), text = String(b.text || "").slice(0, 10000);
+      if (!subject || !text.trim()) return send(res, 400, { error: "invalid" });
+      try { await smtpSend(str(b.to, 200), subject, text); }
+      catch (e) { return send(res, 502, { error: "mail", detail: e.message }); }
+      r.mailedAt = new Date().toISOString(); if (r.status === "new") r.status = "confirmed"; r.updatedAt = r.mailedAt;
+      writeJson(F_BOOK, list);
+      return send(res, 200, { booking: r });
+    }
     const mm = p.match(/^\/api\/admin\/bookings\/([0-9a-f]+)$/);
     if (mm) {
       const list = getBookings(), i = list.findIndex(x => x.id === mm[1]);
@@ -127,6 +226,7 @@ async function api(req, res, p) {
         if (isDate(b.date)) r.date = b.date;
         if (isTime(b.time)) r.time = b.time;
         if (b.memo != null) r.memo = str(b.memo, 1000);
+        if (b.mailed === true) r.mailedAt = new Date().toISOString();
         r.updatedAt = new Date().toISOString();
         writeJson(F_BOOK, list);
         return send(res, 200, { booking: r });
