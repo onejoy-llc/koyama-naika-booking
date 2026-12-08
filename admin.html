@@ -55,7 +55,7 @@ button.stat{text-align:left;cursor:pointer;width:100%}
 .wd i.has{background:var(--moss);color:var(--leaf-ink)}
 .wd i.new{background:var(--warn-bg);color:var(--warn)}
 .wd.today{border-color:var(--leaf)}
-.wd.closed{background:transparent}.wd.closed b{color:var(--muted)}
+.wd.off{background:transparent}.wd.off b{color:var(--muted)}
 .wd.sel{background:var(--leaf-deep);border-color:var(--leaf-deep)}
 .wd.sel small,.wd.sel b{color:#fff}
 .wd.sel i{color:rgba(255,255,255,.8)}.wd.sel i.has,.wd.sel i.new{background:#fff;color:var(--leaf-ink)}
@@ -88,6 +88,24 @@ button.stat{text-align:left;cursor:pointer;width:100%}
 @media (hover:hover){.free:hover{border-color:var(--leaf);color:var(--bark)}.free:hover span{opacity:1}.wd:not(.sel):hover,.arrow:hover,.bk:hover{border-color:var(--leaf)}}
 .free:focus-visible span{opacity:1}
 .wd:focus-visible,.arrow:focus-visible,.bk:focus-visible,.free:focus-visible,button.stat:focus-visible{outline:2.5px solid var(--leaf-deep);outline-offset:2px}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.mw{text-align:center;font-size:12px;font-weight:700;color:var(--muted);padding-bottom:2px}
+.mc{min-height:104px;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:6px 8px;text-align:left;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.mc.blank{border:0;background:transparent;cursor:default}
+.mc .top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px}
+.mc b{font-family:var(--serif);font-weight:500;font-size:19px;line-height:1.2;color:var(--leaf-ink)}
+.mc i{font-style:normal;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;color:var(--muted);white-space:nowrap}
+.mc i.has{background:var(--moss);color:var(--leaf-ink)}
+.mc i.new{background:var(--warn-bg);color:var(--warn)}
+.mc em{display:block;width:100%;font-style:normal;font-size:11.5px;line-height:1.45;color:var(--bark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc em.nw{color:var(--warn);font-weight:700}
+.mc em.more{color:var(--muted)}
+.mc.off{background:transparent}.mc.off b{color:var(--muted)}
+.mc.today{border-color:var(--leaf);box-shadow:inset 0 0 0 1px var(--leaf)}
+.mc.past{opacity:.6}
+.mhint{font-size:13px;color:var(--muted);margin-top:10px}
+@media (hover:hover){.mc:not(.blank):hover{border-color:var(--leaf)}}
+.mc:focus-visible{outline:2.5px solid var(--leaf-deep);outline-offset:2px}
 .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .tools input[type=search],.tools select{min-height:42px;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;font-size:15px}
 .tools input[type=search]{flex:1;min-width:160px}
@@ -151,7 +169,7 @@ dd a{color:var(--leaf-deep);font-weight:600}
 .login img{height:70px;margin:0 auto 10px}
 .login h1{font-family:var(--serif);font-weight:500;font-size:22px;color:var(--leaf-ink);margin-bottom:18px}
 .login .btn{width:100%;margin-top:12px;min-height:50px;font-size:16px}
-@media (max-width:560px){.arrow{width:30px;border-radius:10px}.week{gap:4px}.wd{border-radius:10px;padding:6px 0 5px}.wd b{font-size:18px}.wd i{padding:1px 5px;font-size:11px}.dhead h2{font-size:22px}.sl{grid-template-columns:52px 1fr;padding-left:12px}.sl .t{font-size:17px}.stat b{font-size:26px}.stat{padding:12px}.row{grid-template-columns:54px 1fr auto;padding:11px 12px;gap:10px}.row .t{font-size:18px}.hd h1 small{display:none}}
+@media (max-width:560px){.views{width:100%}.views button{flex:1;padding:8px 4px;font-size:13px;white-space:nowrap}.mgrid{gap:4px}.mc{min-height:62px;padding:5px 2px;align-items:center;border-radius:10px}.mc .top{flex-direction:column;gap:2px}.mc em{display:none}.mc b{font-size:17px}.mc i{padding:1px 5px;font-size:11px}.dpick{flex-wrap:wrap}.arrow{width:30px;border-radius:10px}.week{gap:4px}.wd{border-radius:10px;padding:6px 0 5px}.wd b{font-size:18px}.wd i{padding:1px 5px;font-size:11px}.dhead h2{font-size:22px}.sl{grid-template-columns:52px 1fr;padding-left:12px}.sl .t{font-size:17px}.stat b{font-size:26px}.stat{padding:12px}.row{grid-template-columns:54px 1fr auto;padding:11px 12px;gap:10px}.row .t{font-size:18px}.hd h1 small{display:none}}
 </style>
 </head>
 <body>
@@ -184,7 +202,7 @@ dd a{color:var(--leaf-deep);font-weight:600}
         <div class="stat" id="s-week"><span>今後7日間</span><b>0</b></div>
       </div>
       <div class="bar2">
-        <div class="tabs views"><button data-view="day" class="on">日付で見る</button><button data-view="all">すべて・検索</button></div>
+        <div class="tabs views"><button data-view="day" class="on">日付で見る</button><button data-view="month">月カレンダー</button><button data-view="all">すべて・検索</button></div>
         <span class="sp"></span>
         <button class="btn pri" id="add">＋ 予約を追加</button>
         <button class="btn" id="csv">CSV出力</button>
@@ -201,6 +219,15 @@ dd a{color:var(--leaf-deep);font-weight:600}
           <div class="dpick"><input type="date" class="in" id="n-pick" aria-label="日付を選ぶ"><button class="btn" id="n-today">今日へ</button></div>
         </div>
         <div id="tt"></div>
+      </div>
+
+      <div id="v-month" hidden>
+        <div class="dhead" style="margin-top:4px">
+          <div><h2 id="m-title"></h2><p id="m-sum"></p></div>
+          <div class="dpick"><button class="btn" id="m-prev">‹ 前の月</button><button class="btn" id="m-now">今月</button><button class="btn" id="m-next">次の月 ›</button></div>
+        </div>
+        <div class="mgrid" id="mgrid"></div>
+        <p class="mhint">日付を押すと、その日の時間割が開きます。</p>
       </div>
 
       <div id="v-all" hidden>
@@ -272,14 +299,29 @@ function slotsFor(s){ // 診療時間（最終受付は終了15分前）
   if(w===0)return[]; if(w===4||w===6)return mk(540,750); return mk(540,720).concat(mk(840,1050));
 }
 const tagsOf=b=>`<span class="tag ${b.place==="online"?"on":""}">${b.place==="online"?"オンライン":"来院"}</span><span class="tag">${b.visit==="follow"?"再診":"初診"}</span>${b.lang?`<span class="tag">${LANG[b.lang]||""}</span>`:""}${b.source==="staff"?'<span class="tag">院内登録</span>':""}`;
-function setView(v){view=v;$$(".views button").forEach(x=>x.classList.toggle("on",x.dataset.view===v));$("#v-day").hidden=v!=="day";$("#v-all").hidden=v!=="all"}
+let ym=selDate.slice(0,7);
+function setView(v){view=v;$$(".views button").forEach(x=>x.classList.toggle("on",x.dataset.view===v));$("#v-day").hidden=v!=="day";$("#v-month").hidden=v!=="month";$("#v-all").hidden=v!=="all";if(v==="month"){ym=selDate.slice(0,7);renderMonth()}if(v==="day")renderDay()}
+function renderMonth(){
+  const [y,m]=ym.split("-").map(Number), n=new Date(y,m,0).getDate(), lead=(new Date(y,m-1,1).getDay()+6)%7, t=today();
+  const inM=all.filter(b=>b.date.slice(0,7)===ym&&b.status!=="cancelled"), nNew=inM.filter(b=>b.status==="new").length;
+  $("#m-title").textContent=y+"年"+m+"月";
+  $("#m-sum").innerHTML=`予約 ${inM.length}件`+(nNew?`（<b>未確認 ${nNew}件</b>）`:"");
+  let h=[..."月火水木金土日"].map(w=>`<span class="mw">${w}</span>`).join("")+'<span class="mc blank"></span>'.repeat(lead);
+  for(let d=1;d<=n;d++){
+    const ds=ym+"-"+pad(d), act=inM.filter(b=>b.date===ds).sort((a,b)=>a.time.localeCompare(b.time)), cl=isClosed(ds), nw=act.some(b=>b.status==="new");
+    h+=`<button class="mc${ds===t?" today":""}${cl?" off":""}${ds<t?" past":""}" data-d="${ds}" aria-label="${dfmt(ds)} ${act.length}件"><span class="top"><b>${d}</b>${act.length?`<i class="${nw?"new":"has"}">${act.length}件</i>`:cl?"<i>休</i>":""}</span>`
+      +act.slice(0,3).map(b=>`<em class="${b.status==="new"?"nw":""}">${esc(b.time)} ${esc(b.name)}</em>`).join("")+(act.length>3?`<em class="more">ほか${act.length-3}件</em>`:"")+`</button>`;
+  }
+  $("#mgrid").innerHTML=h;
+}
+function moveMonth(k){const [y,m]=ym.split("-").map(Number), d=new Date(y,m-1+k,1);ym=d.getFullYear()+"-"+pad(d.getMonth()+1);renderMonth()}
 function renderDay(){
   const t=today(), W="月火水木金土日";
   const d0=new Date(selDate+"T00:00:00"), mon=addDays(selDate,-((d0.getDay()+6)%7));
   let h="";
   for(let i=0;i<7;i++){
     const ds=addDays(mon,i), act=all.filter(b=>b.date===ds&&b.status!=="cancelled"), nw=act.some(b=>b.status==="new"), cl=isClosed(ds);
-    h+=`<button class="wd${ds===selDate?" sel":""}${ds===t?" today":""}${cl?" closed":""}" data-d="${ds}" aria-pressed="${ds===selDate}" aria-label="${dfmt(ds)} ${act.length}件"><small>${W[i]}</small><b>${+ds.slice(8)}</b><i class="${act.length?(nw?"new":"has"):""}">${act.length?act.length+"件":cl?"休":"0"}</i></button>`;
+    h+=`<button class="wd${ds===selDate?" sel":""}${ds===t?" today":""}${cl?" off":""}" data-d="${ds}" aria-pressed="${ds===selDate}" aria-label="${dfmt(ds)} ${act.length}件"><small>${W[i]}</small><b>${+ds.slice(8)}</b><i class="${act.length?(nw?"new":"has"):""}">${act.length?act.length+"件":cl?"休":"0"}</i></button>`;
   }
   $("#week").innerHTML=h;
   $("#n-pick").value=selDate;
@@ -335,7 +377,7 @@ function render(){
   $("#s-new b").textContent=nNew; $("#s-new").classList.toggle("alert",nNew>0);
   $("#s-today b").textContent=act.filter(b=>b.date===t).length;
   $("#s-week b").textContent=act.filter(b=>b.date>=t&&b.date<plus(7)).length;
-  renderDay();
+  renderDay(); renderMonth();
   const cnt=k=>all.filter(b=>k==="active"?b.status!=="cancelled":k==="all"?true:b.status===k).length;
   $("#seg").innerHTML=[["active","有効な予約"],["new","未確認"],["confirmed","確定"],["done","来院済"],["cancelled","キャンセル"],["all","すべて"]]
     .map(([k,l])=>`<button data-s="${k}" class="${fStatus===k?"on":""}">${l}<i>${cnt(k)}</i></button>`).join("");
@@ -393,6 +435,10 @@ $("#seg").addEventListener("click",e=>{const b=e.target.closest("button");if(b){
 $("#q").addEventListener("input",render); $("#period").addEventListener("change",render);
 $$(".views button").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
 $("#week").addEventListener("click",e=>{const b=e.target.closest(".wd");if(b){selDate=b.dataset.d;renderDay()}});
+$("#mgrid").addEventListener("click",e=>{const b=e.target.closest(".mc[data-d]");if(b){selDate=b.dataset.d;setView("day");window.scrollTo(0,0)}});
+$("#m-prev").addEventListener("click",()=>moveMonth(-1));
+$("#m-next").addEventListener("click",()=>moveMonth(1));
+$("#m-now").addEventListener("click",()=>{ym=today().slice(0,7);renderMonth()});
 $("#w-prev").addEventListener("click",()=>{selDate=addDays(selDate,-7);renderDay()});
 $("#w-next").addEventListener("click",()=>{selDate=addDays(selDate,7);renderDay()});
 $("#n-pick").addEventListener("change",e=>{if(e.target.value){selDate=e.target.value;renderDay()}});
@@ -403,19 +449,19 @@ $("#s-today").addEventListener("click",()=>{selDate=today();setView("day");rende
 $$("header .tabs button").forEach(b=>b.addEventListener("click",()=>{$$("header .tabs button").forEach(x=>x.classList.toggle("on",x===b));$("#tab-list").hidden=b.dataset.tab!=="list";$("#tab-set").hidden=b.dataset.tab!=="set"}));
 
 function openAdd(d,tm){$("#add-f").reset();$("#a-time").innerHTML=TIMES.map(x=>`<option>${x}</option>`).join("");$("#a-date").value=d;if(tm)$("#a-time").value=tm;$("#dlg-add").showModal()}
-$("#add").addEventListener("click",()=>openAdd(view==="day"?selDate:today()));
+$("#add").addEventListener("click",()=>openAdd(view==="all"?today():selDate));
 $("#add-f").addEventListener("submit",async e=>{
   e.preventDefault();
   const r=await KC.adminCreate({name:$("#a-name").value,date:$("#a-date").value,time:$("#a-time").value,place:$("#a-place").value,visit:$("#a-visit").value,phone:$("#a-phone").value,email:$("#a-email").value,memo:$("#a-memo").value});
-  if(await guard(r))return; if(view==="day")selDate=$("#a-date").value; $("#dlg-add").close(); toast("登録しました"); load();
+  if(await guard(r))return; if(view!=="all"){selDate=$("#a-date").value;ym=selDate.slice(0,7)} $("#dlg-add").close(); toast("登録しました"); load();
 });
 $("#csv").addEventListener("click",()=>{
   const cols=[["ref","予約番号"],["status","状態"],["date","日付"],["time","時間"],["name","名前"],["place","受診方法"],["visit","区分"],["phone","電話"],["email","メール"],["dob","生年月日"],["lang","言語"],["jp","日本語"],["note","伝えたいこと"],["memo","院内メモ"],["createdAt","受付日時"]];
   const val=(b,k)=>k==="status"?ST[b.status]:k==="place"?(b.place==="online"?"オンライン":"来院"):k==="visit"?(b.visit==="follow"?"再診":"初診"):k==="lang"?(LANG[b.lang]||""):k==="jp"?(JP[b.jp]||""):(b[k]??"");
   const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
-  const rows=(view==="day"?all.filter(b=>b.date===selDate):all.filter(matches)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const rows=(view==="day"?all.filter(b=>b.date===selDate):view==="month"?all.filter(b=>b.date.slice(0,7)===ym):all.filter(matches)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   const csv="﻿"+[cols.map(c=>q(c[1])).join(",")].concat(rows.map(b=>cols.map(c=>q(val(b,c[0]))).join(","))).join("\r\n");
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="予約一覧_"+(view==="day"?selDate:today())+".csv";a.click();URL.revokeObjectURL(a.href);
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="予約一覧_"+(view==="day"?selDate:view==="month"?ym:today())+".csv";a.click();URL.revokeObjectURL(a.href);
 });
 
 function renderSettings(){
