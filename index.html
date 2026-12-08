@@ -282,12 +282,15 @@ footer a{color:var(--leaf-deep);font-weight:500}
       <h2 data-i="price_h"></h2>
       <p class="sub" data-i="price_sub"></p>
       <div class="prices">
-        <div class="row"><span class="dose">Zepbound 2.5 mg<small data-i="per"></small></span><span class="yen">¥5,500</span></div>
-        <div class="row"><span class="dose">Zepbound 5 mg<small data-i="per"></small></span><span class="yen">¥9,075</span></div>
-        <div class="row"><span class="dose">Zepbound 7.5 mg<small data-i="per"></small></span><span class="yen">¥12,100</span></div>
-        <div class="row"><span class="dose">Zepbound 10 mg<small data-i="per"></small></span><span class="yen">¥15,125</span></div>
+        <div class="row"><span class="dose">Zepbound 2.5 mg<small data-i="per"></small></span><span class="yen">¥4,720</span></div>
+        <div class="row"><span class="dose">Zepbound 5 mg<small data-i="per"></small></span><span class="yen">¥7,460</span></div>
+        <div class="row"><span class="dose">Zepbound 7.5 mg<small data-i="per"></small></span><span class="yen">¥9,350</span></div>
+        <div class="row"><span class="dose">Zepbound 10 mg<small data-i="per"></small></span><span class="yen">¥10,600</span></div>
+        <div class="row"><span class="dose">Zepbound 12.5 mg<small data-i="per"></small></span><span class="yen">¥11,900</span></div>
+        <div class="row"><span class="dose">Zepbound 15 mg<small data-i="per"></small></span><span class="yen">¥12,900</span></div>
         <div class="row fee"><span class="dose" data-i="fee_first"></span><span class="yen">¥3,000</span></div>
         <div class="row fee"><span class="dose" data-i="fee_follow"></span><span class="yen">¥1,000</span></div>
+        <div class="row fee"><span class="dose"><span data-i="fee_doc"></span><small data-i="fee_doc_d"></small></span><span class="yen">¥3,000</span></div>
       </div>
       <p class="small" data-i="price_note"></p>
     </section>
@@ -589,6 +592,13 @@ ko:{err_full:"방금 해당 시간이 마감되었습니다. 다른 시간을 �
 vi:{err_full:"Khung giờ này vừa có người đặt. Vui lòng chọn giờ khác.",err_send:"Không gửi được. Vui lòng thử lại hoặc gọi cho phòng khám.",ref_l:"Mã đặt lịch",sending:"Đang gửi…"},
 ja:{err_full:"その時間はたった今埋まりました。別の時間をお選びください。",err_send:"送信できませんでした。もう一度お試しいただくか、お電話ください。",ref_l:"予約番号",sending:"送信中…"}};
 for(const k in X)Object.assign(T[k],X[k]);
+const X2={
+en:{fee_doc:"English documents",fee_doc_d:"English prescription, medical certificate, etc."},
+zh:{fee_doc:"英文文件开具费",fee_doc_d:"英文处方、诊断书等"},
+ko:{fee_doc:"영문 서류 발급료",fee_doc_d:"영문 처방전·진단서 등"},
+vi:{fee_doc:"Phí cấp giấy tờ tiếng Anh",fee_doc_d:"Đơn thuốc, giấy chẩn đoán bằng tiếng Anh, v.v."},
+ja:{fee_doc:"英文書類作成料",fee_doc_d:"英文処方箋・診断書 など"}};
+for(const k in X2)Object.assign(T[k],X2[k]);
 let AV={closed:[],full:{}};
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const LOCALE={en:"en-US",zh:"zh-CN",ko:"ko-KR",vi:"vi-VN",ja:"ja-JP"};
