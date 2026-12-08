@@ -40,8 +40,54 @@ header{position:sticky;top:0;z-index:10;background:rgba(246,243,234,.94);backdro
 .stat{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 .stat span{font-size:12.5px;color:var(--muted);font-weight:600}
 .stat b{display:block;font-family:var(--serif);font-weight:500;font-size:30px;line-height:1.2;color:var(--leaf-ink);font-variant-numeric:tabular-nums}
+button.stat{text-align:left;cursor:pointer;width:100%}
 .stat.alert{background:var(--warn-bg);border-color:#ecd3b5}.stat.alert b{color:var(--warn)}
 
+.bar2{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar2 .sp{flex:1}
+.weekbar{display:flex;gap:6px;align-items:stretch}
+.arrow{flex:none;width:40px;border:1.5px solid var(--line);background:var(--paper);border-radius:14px;font-size:22px;cursor:pointer;color:var(--bark);line-height:1}
+.week{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;min-width:0}
+.wd{border:1.5px solid var(--line);background:var(--paper);border-radius:14px;padding:8px 2px 7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.wd small{font-size:11.5px;color:var(--muted);font-weight:600}
+.wd b{font-family:var(--serif);font-weight:500;font-size:21px;line-height:1.15;color:var(--leaf-ink)}
+.wd i{font-style:normal;font-size:11.5px;font-weight:700;min-height:20px;padding:1px 7px;border-radius:999px;color:var(--muted)}
+.wd i.has{background:var(--moss);color:var(--leaf-ink)}
+.wd i.new{background:var(--warn-bg);color:var(--warn)}
+.wd.today{border-color:var(--leaf)}
+.wd.closed{background:transparent}.wd.closed b{color:var(--muted)}
+.wd.sel{background:var(--leaf-deep);border-color:var(--leaf-deep)}
+.wd.sel small,.wd.sel b{color:#fff}
+.wd.sel i{color:rgba(255,255,255,.8)}.wd.sel i.has,.wd.sel i.new{background:#fff;color:var(--leaf-ink)}
+.dhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:20px 0 12px}
+.dhead h2{font-family:var(--serif);font-weight:500;font-size:26px;color:var(--leaf-ink);line-height:1.2;display:flex;align-items:center;gap:10px}
+.dhead h2 .today{font-family:var(--sans);font-size:12px;font-weight:700;background:var(--leaf);color:#fff;padding:2px 9px;border-radius:999px}
+.dhead p{font-size:14px;color:var(--bark);margin-top:2px}
+.dhead p b{color:var(--warn)}
+.dpick{display:flex;gap:8px}
+.dpick .in{width:auto;min-height:42px;padding:6px 12px;border-radius:999px;background:var(--paper);font-size:15px}
+.tt{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.ampm{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted);background:var(--sand);padding:6px 16px}
+.sl{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:start;padding:8px 12px 8px 16px;border-top:1px solid var(--line)}
+.ampm+.sl{border-top:0}
+.sl .t{font-family:var(--serif);font-size:19px;color:var(--leaf-ink);font-variant-numeric:tabular-nums;padding-top:9px}
+.sl.vac .t{color:#a9a392}
+.sl .cell{display:grid;gap:6px;min-width:0}
+.bk{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--moss-2);background:var(--moss);border-radius:12px;padding:9px 12px;cursor:pointer}
+.bk.new{background:var(--warn-bg);border-color:#ecd3b5}
+.bk.done{background:var(--cream);border-color:var(--line)}
+.bk.cancelled{background:transparent;border-style:dashed;border-color:var(--line);opacity:.6}
+.bk.cancelled .n{text-decoration:line-through}
+.bk>span:first-child{flex:1;min-width:0}
+.bk .n{display:block;font-weight:700;font-size:15.5px;overflow-wrap:anywhere}
+.bk .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.bk .tag{background:rgba(255,255,255,.7)}
+.free{border:1.5px dashed var(--line);background:transparent;border-radius:12px;min-height:44px;padding:6px 12px;text-align:left;color:#a9a392;font-size:13.5px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.free span{color:var(--leaf-deep);font-weight:700;opacity:0}
+.closedmsg{text-align:center;color:var(--muted);padding:40px 16px;background:var(--paper);border:1px dashed var(--line);border-radius:16px}
+@media (hover:hover){.free:hover{border-color:var(--leaf);color:var(--bark)}.free:hover span{opacity:1}.wd:not(.sel):hover,.arrow:hover,.bk:hover{border-color:var(--leaf)}}
+.free:focus-visible span{opacity:1}
+.wd:focus-visible,.arrow:focus-visible,.bk:focus-visible,.free:focus-visible,button.stat:focus-visible{outline:2.5px solid var(--leaf-deep);outline-offset:2px}
 .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .tools input[type=search],.tools select{min-height:42px;border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;font-size:15px}
 .tools input[type=search]{flex:1;min-width:160px}
@@ -105,7 +151,7 @@ dd a{color:var(--leaf-deep);font-weight:600}
 .login img{height:70px;margin:0 auto 10px}
 .login h1{font-family:var(--serif);font-weight:500;font-size:22px;color:var(--leaf-ink);margin-bottom:18px}
 .login .btn{width:100%;margin-top:12px;min-height:50px;font-size:16px}
-@media (max-width:560px){.stat b{font-size:26px}.stat{padding:12px}.row{grid-template-columns:54px 1fr auto;padding:11px 12px;gap:10px}.row .t{font-size:18px}.hd h1 small{display:none}}
+@media (max-width:560px){.arrow{width:30px;border-radius:10px}.week{gap:4px}.wd{border-radius:10px;padding:6px 0 5px}.wd b{font-size:18px}.wd i{padding:1px 5px;font-size:11px}.dhead h2{font-size:22px}.sl{grid-template-columns:52px 1fr;padding-left:12px}.sl .t{font-size:17px}.stat b{font-size:26px}.stat{padding:12px}.row{grid-template-columns:54px 1fr auto;padding:11px 12px;gap:10px}.row .t{font-size:18px}.hd h1 small{display:none}}
 </style>
 </head>
 <body>
@@ -126,25 +172,45 @@ dd a{color:var(--leaf-deep);font-weight:600}
     <h1>予約管理<small>こやま内科クリニック ゼップバウンド外来</small></h1>
     <span class="badge" id="mode"></span>
     <nav class="tabs"><button data-tab="list" class="on">予約</button><button data-tab="set">設定</button></nav>
-    <a class="btn" href="index.html" style="text-decoration:none;display:inline-flex;align-items:center">予約サイトを開く</a>
+    <a class="btn" href="index.html" style="text-decoration:none;display:inline-flex;align-items:center;color:inherit">予約サイトを開く</a>
     <button class="btn" id="logout">ログアウト</button>
   </div></header>
 
   <div class="wrap">
     <section id="tab-list">
       <div class="stats">
-        <div class="stat" id="s-new"><span>未確認</span><b>0</b></div>
-        <div class="stat" id="s-today"><span>本日</span><b>0</b></div>
+        <button type="button" class="stat" id="s-new"><span>未確認 ›</span><b>0</b></button>
+        <button type="button" class="stat" id="s-today"><span>本日 ›</span><b>0</b></button>
         <div class="stat" id="s-week"><span>今後7日間</span><b>0</b></div>
       </div>
-      <div class="tools">
-        <input type="search" id="q" placeholder="名前・電話・予約番号で検索" aria-label="検索">
-        <select id="period" aria-label="期間"><option value="up">今日以降</option><option value="today">本日のみ</option><option value="past">過去</option><option value="all">すべて</option></select>
+      <div class="bar2">
+        <div class="tabs views"><button data-view="day" class="on">日付で見る</button><button data-view="all">すべて・検索</button></div>
+        <span class="sp"></span>
         <button class="btn pri" id="add">＋ 予約を追加</button>
         <button class="btn" id="csv">CSV出力</button>
       </div>
-      <div class="seg" id="seg"></div>
-      <div id="list"></div>
+
+      <div id="v-day">
+        <div class="weekbar">
+          <button class="arrow" id="w-prev" aria-label="前の週">‹</button>
+          <div class="week" id="week"></div>
+          <button class="arrow" id="w-next" aria-label="次の週">›</button>
+        </div>
+        <div class="dhead">
+          <div><h2 id="n-title"></h2><p id="n-sum"></p></div>
+          <div class="dpick"><input type="date" class="in" id="n-pick" aria-label="日付を選ぶ"><button class="btn" id="n-today">今日へ</button></div>
+        </div>
+        <div id="tt"></div>
+      </div>
+
+      <div id="v-all" hidden>
+        <div class="tools">
+          <input type="search" id="q" placeholder="名前・電話・予約番号で検索" aria-label="検索">
+          <select id="period" aria-label="期間"><option value="up">今日以降</option><option value="today">本日のみ</option><option value="past">過去</option><option value="all">すべて</option></select>
+        </div>
+        <div class="seg" id="seg"></div>
+        <div id="list"></div>
+      </div>
     </section>
 
     <section id="tab-set" hidden>
@@ -198,7 +264,43 @@ const today=()=>iso(new Date());
 const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
 const dfmt=s=>{const d=new Date(s+"T00:00:00");return (d.getMonth()+1)+"月"+d.getDate()+"日（"+"日月火水木金土"[d.getDay()]+"）"};
 const TIMES=(()=>{const r=[];for(let m=540;m<=1050;m+=30)r.push(pad(Math.floor(m/60))+":"+pad(m%60));return r})();
-let all=[], settings={closed:[],capacity:1}, fStatus="active", cur=null;
+let all=[], settings={closed:[],capacity:1}, fStatus="active", cur=null, view="day", selDate=today();
+const addDays=(s,n)=>{const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return iso(d)};
+const isClosed=s=>new Date(s+"T00:00:00").getDay()===0||settings.closed.includes(s);
+function slotsFor(s){ // 診療時間（最終受付は終了15分前）
+  const w=new Date(s+"T00:00:00").getDay(), mk=(a,b)=>{const r=[];for(let m=a;m<=b;m+=30)r.push(pad(Math.floor(m/60))+":"+pad(m%60));return r};
+  if(w===0)return[]; if(w===4||w===6)return mk(540,750); return mk(540,720).concat(mk(840,1050));
+}
+const tagsOf=b=>`<span class="tag ${b.place==="online"?"on":""}">${b.place==="online"?"オンライン":"来院"}</span><span class="tag">${b.visit==="follow"?"再診":"初診"}</span>${b.lang?`<span class="tag">${LANG[b.lang]||""}</span>`:""}${b.source==="staff"?'<span class="tag">院内登録</span>':""}`;
+function setView(v){view=v;$$(".views button").forEach(x=>x.classList.toggle("on",x.dataset.view===v));$("#v-day").hidden=v!=="day";$("#v-all").hidden=v!=="all"}
+function renderDay(){
+  const t=today(), W="月火水木金土日";
+  const d0=new Date(selDate+"T00:00:00"), mon=addDays(selDate,-((d0.getDay()+6)%7));
+  let h="";
+  for(let i=0;i<7;i++){
+    const ds=addDays(mon,i), act=all.filter(b=>b.date===ds&&b.status!=="cancelled"), nw=act.some(b=>b.status==="new"), cl=isClosed(ds);
+    h+=`<button class="wd${ds===selDate?" sel":""}${ds===t?" today":""}${cl?" closed":""}" data-d="${ds}" aria-pressed="${ds===selDate}" aria-label="${dfmt(ds)} ${act.length}件"><small>${W[i]}</small><b>${+ds.slice(8)}</b><i class="${act.length?(nw?"new":"has"):""}">${act.length?act.length+"件":cl?"休":"0"}</i></button>`;
+  }
+  $("#week").innerHTML=h;
+  $("#n-pick").value=selDate;
+  const day=all.filter(b=>b.date===selDate), act=day.filter(b=>b.status!=="cancelled"), nNew=act.filter(b=>b.status==="new").length;
+  const closed=isClosed(selDate), slots=closed?[]:slotsFor(selDate);
+  const free=slots.filter(s=>act.filter(b=>b.time===s).length<settings.capacity).length;
+  $("#n-title").innerHTML=dfmt(selDate)+(selDate===t?'<span class="today">本日</span>':"");
+  $("#n-sum").innerHTML=(closed?"休診日　":"")+`予約 ${act.length}件`+(nNew?`（<b>未確認 ${nNew}件</b>）`:"")+(closed?"":`　空き ${free}枠`);
+  const times=[...new Set(slots.concat(day.map(b=>b.time)))].sort();
+  if(!times.length){$("#tt").innerHTML='<p class="closedmsg">休診日です。予約は入っていません。</p>';return}
+  let o='<div class="tt">',half="";
+  for(const tm of times){
+    const hf=tm<"13:00"?"午前":"午後"; if(hf!==half){half=hf;o+=`<p class="ampm">${hf}</p>`}
+    const bs=day.filter(b=>b.time===tm).sort((a,b)=>(a.status==="cancelled")-(b.status==="cancelled"));
+    const open=slots.includes(tm)&&bs.filter(b=>b.status!=="cancelled").length<settings.capacity;
+    o+=`<div class="sl${bs.some(b=>b.status!=="cancelled")?"":" vac"}"><span class="t">${esc(tm)}</span><div class="cell">`
+      +bs.map(b=>`<button class="bk ${b.status}" data-id="${b.id}"><span><span class="n">${esc(b.name)}</span><span class="tags">${tagsOf(b)}</span></span><span class="pill ${b.status}">${ST[b.status]||""}</span></button>`).join("")
+      +(open?`<button class="free" data-t="${tm}" aria-label="${tm} に予約を追加">空き<span>＋ 予約を入れる</span></button>`:"")+`</div></div>`;
+  }
+  $("#tt").innerHTML=o+"</div>";
+}
 
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2200)}
 async function guard(r){ if(r&&r.error==="auth"){await boot();return true} if(r&&r.error){toast("保存できませんでした。通信を確認してください。");return true} return false }
@@ -233,6 +335,7 @@ function render(){
   $("#s-new b").textContent=nNew; $("#s-new").classList.toggle("alert",nNew>0);
   $("#s-today b").textContent=act.filter(b=>b.date===t).length;
   $("#s-week b").textContent=act.filter(b=>b.date>=t&&b.date<plus(7)).length;
+  renderDay();
   const cnt=k=>all.filter(b=>k==="active"?b.status!=="cancelled":k==="all"?true:b.status===k).length;
   $("#seg").innerHTML=[["active","有効な予約"],["new","未確認"],["confirmed","確定"],["done","来院済"],["cancelled","キャンセル"],["all","すべて"]]
     .map(([k,l])=>`<button data-s="${k}" class="${fStatus===k?"on":""}">${l}<i>${cnt(k)}</i></button>`).join("");
@@ -242,9 +345,7 @@ function render(){
   let h="",d="";
   for(const b of rows){
     if(b.date!==d){d=b.date;const n=rows.filter(x=>x.date===d).length;h+=`<h2 class="day-h">${dfmt(d)}${d===t?'<span class="today">本日</span>':""}<small>${n}件</small></h2>`}
-    h+=`<button class="row ${b.status}" data-id="${b.id}"><span class="t">${esc(b.time)}</span><span><span class="n">${esc(b.name)}</span><span class="tags">
-      <span class="tag ${b.place==="online"?"on":""}">${b.place==="online"?"オンライン":"来院"}</span><span class="tag">${b.visit==="follow"?"再診":"初診"}</span>
-      ${b.lang?`<span class="tag">${LANG[b.lang]||""}</span>`:""}${b.source==="staff"?'<span class="tag">院内登録</span>':""}</span></span>
+    h+=`<button class="row ${b.status}" data-id="${b.id}"><span class="t">${esc(b.time)}</span><span><span class="n">${esc(b.name)}</span><span class="tags">${tagsOf(b)}</span></span>
       <span class="pill ${b.status}">${ST[b.status]||""}</span></button>`;
   }
   $("#list").innerHTML=h;
@@ -290,21 +391,31 @@ $$("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target.closest("[dat
 $("#list").addEventListener("click",e=>{const r=e.target.closest(".row");if(r)openDetail(r.dataset.id)});
 $("#seg").addEventListener("click",e=>{const b=e.target.closest("button");if(b){fStatus=b.dataset.s;render()}});
 $("#q").addEventListener("input",render); $("#period").addEventListener("change",render);
-$$(".tabs button").forEach(b=>b.addEventListener("click",()=>{$$(".tabs button").forEach(x=>x.classList.toggle("on",x===b));$("#tab-list").hidden=b.dataset.tab!=="list";$("#tab-set").hidden=b.dataset.tab!=="set"}));
+$$(".views button").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+$("#week").addEventListener("click",e=>{const b=e.target.closest(".wd");if(b){selDate=b.dataset.d;renderDay()}});
+$("#w-prev").addEventListener("click",()=>{selDate=addDays(selDate,-7);renderDay()});
+$("#w-next").addEventListener("click",()=>{selDate=addDays(selDate,7);renderDay()});
+$("#n-pick").addEventListener("change",e=>{if(e.target.value){selDate=e.target.value;renderDay()}});
+$("#n-today").addEventListener("click",()=>{selDate=today();renderDay()});
+$("#tt").addEventListener("click",e=>{const k=e.target.closest(".bk");if(k)return openDetail(k.dataset.id);const f=e.target.closest(".free");if(f)openAdd(selDate,f.dataset.t)});
+$("#s-new").addEventListener("click",()=>{fStatus="new";$("#q").value="";$("#period").value="all";setView("all");render()});
+$("#s-today").addEventListener("click",()=>{selDate=today();setView("day");renderDay()});
+$$("header .tabs button").forEach(b=>b.addEventListener("click",()=>{$$("header .tabs button").forEach(x=>x.classList.toggle("on",x===b));$("#tab-list").hidden=b.dataset.tab!=="list";$("#tab-set").hidden=b.dataset.tab!=="set"}));
 
-$("#add").addEventListener("click",()=>{$("#add-f").reset();$("#a-time").innerHTML=TIMES.map(x=>`<option>${x}</option>`).join("");$("#a-date").value=today();$("#dlg-add").showModal()});
+function openAdd(d,tm){$("#add-f").reset();$("#a-time").innerHTML=TIMES.map(x=>`<option>${x}</option>`).join("");$("#a-date").value=d;if(tm)$("#a-time").value=tm;$("#dlg-add").showModal()}
+$("#add").addEventListener("click",()=>openAdd(view==="day"?selDate:today()));
 $("#add-f").addEventListener("submit",async e=>{
   e.preventDefault();
   const r=await KC.adminCreate({name:$("#a-name").value,date:$("#a-date").value,time:$("#a-time").value,place:$("#a-place").value,visit:$("#a-visit").value,phone:$("#a-phone").value,email:$("#a-email").value,memo:$("#a-memo").value});
-  if(await guard(r))return; $("#dlg-add").close(); toast("登録しました"); load();
+  if(await guard(r))return; if(view==="day")selDate=$("#a-date").value; $("#dlg-add").close(); toast("登録しました"); load();
 });
 $("#csv").addEventListener("click",()=>{
   const cols=[["ref","予約番号"],["status","状態"],["date","日付"],["time","時間"],["name","名前"],["place","受診方法"],["visit","区分"],["phone","電話"],["email","メール"],["dob","生年月日"],["lang","言語"],["jp","日本語"],["note","伝えたいこと"],["memo","院内メモ"],["createdAt","受付日時"]];
   const val=(b,k)=>k==="status"?ST[b.status]:k==="place"?(b.place==="online"?"オンライン":"来院"):k==="visit"?(b.visit==="follow"?"再診":"初診"):k==="lang"?(LANG[b.lang]||""):k==="jp"?(JP[b.jp]||""):(b[k]??"");
   const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
-  const rows=all.filter(matches).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const rows=(view==="day"?all.filter(b=>b.date===selDate):all.filter(matches)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   const csv="﻿"+[cols.map(c=>q(c[1])).join(",")].concat(rows.map(b=>cols.map(c=>q(val(b,c[0]))).join(","))).join("\r\n");
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="予約一覧_"+today()+".csv";a.click();URL.revokeObjectURL(a.href);
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="予約一覧_"+(view==="day"?selDate:today())+".csv";a.click();URL.revokeObjectURL(a.href);
 });
 
 function renderSettings(){
