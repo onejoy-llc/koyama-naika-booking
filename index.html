@@ -200,6 +200,9 @@ details p{padding:0 18px 18px;font-size:14.5px;color:var(--bark)}
 .err{display:none;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--warn-bg);color:var(--warn);font-size:14px;font-weight:500}
 .err.on{display:block}
 
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--moss);font-weight:600;font-size:14.5px}
+.total b{font-family:var(--serif);font-weight:500;font-size:24px;color:var(--leaf-ink);font-variant-numeric:tabular-nums}
+#doses{grid-template-columns:repeat(3,1fr)}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .qsub{font-size:13.5px;color:var(--muted);margin:-4px 0 16px}
 .yn{border:0;padding:0;margin:0 0 18px;min-width:0}
@@ -390,6 +393,14 @@ footer a{color:var(--leaf-deep);font-weight:500}
             <label class="opt"><input type="radio" name="visit" value="first"><span><i data-i="first" style="font-style:normal"></i><small data-i="first_d"></small></span></label>
             <label class="opt"><input type="radio" name="visit" value="follow"><span><i data-i="follow" style="font-style:normal"></i><small data-i="follow_d"></small></span></label>
           </div>
+          <div id="medbox" hidden>
+            <p class="q" data-i="q_zep"></p>
+            <p class="qsub" id="zep-first" data-i="zep_first"></p>
+            <div id="dose-wrap"><p class="slot-h" data-i="q_dose"></p><div class="slots" id="doses"></div></div>
+            <p class="slot-h" data-i="q_qty"></p><div class="slots" id="qtys"></div>
+            <p class="total"><span data-i="r_total"></span><b id="zep-total"></b></p>
+            <p class="small" data-i="review_note"></p>
+          </div>
         </div>
 
         <div class="pane" data-pane="2">
@@ -458,6 +469,14 @@ footer a{color:var(--leaf-deep);font-weight:500}
             <p class="demo" id="demo" data-i="demo"></p>
             <p class="pv" hidden><a class="btn-o" href="admin.html">管理画面でこの予約を見る（プレビュー用）</a></p>
             <ul class="review" id="review2" style="text-align:left"></ul>
+          </div>
+        </div>
+
+        <div class="pane" data-pane="7">
+          <div class="done">
+            <h3 id="pc-h"></h3>
+            <p id="pc-p"></p>
+            <p style="margin-top:18px"><a class="btn-o" id="pc-go" hidden style="display:inline-flex;padding:8px 24px"></a></p>
           </div>
         </div>
 
@@ -708,12 +727,65 @@ none:"なし",have:"あり",yes:"はい",no:"いいえ",
 r_addr:"住所",r_body:"身長／体重",r_cond:"持病",r_med:"服用中の薬",r_alg:"アレルギー",r_glp:"GLP-1製剤の使用歴",r_blood:"定期的な採血",r_issue:"採血結果の問題",
 err_q:"色のついた質問にお答えください。"}};
 for(const k in X3)Object.assign(T[k],X3[k]);
+const X4={
+en:{q_zep:"Zepbound (paid in advance by card)",zep_first:"First-time patients start at 2.5 mg.",q_dose:"DOSE YOUR DOCTOR TOLD YOU",q_qty:"NUMBER OF PENS (1 PEN = 1 WEEK)",r_zep:"Medicine",r_total:"Pay now",r_paid:"Paid",
+review_note:"Zepbound is paid in advance by card. The consultation fee is paid at the clinic. If you cancel at least 3 days before your appointment, the Zepbound payment is refunded.",
+cta_pay:"Go to payment",paying:"Opening payment page…",err_pay:"Could not open the payment page. Please try again or call the clinic.",
+pc_checking_h:"Checking your payment…",pc_unpaid_h:"Payment not completed",pc_unpaid_p:"Your booking is not accepted until the payment is completed.",pc_go:"Go to payment",
+pc_expired_h:"This booking has expired",pc_expired_p:"The payment was not completed in time, so the time slot was released. Please book again.",
+pc_error_h:"Could not check your payment",pc_error_p:"Please reload this page. If the problem continues, call the clinic.",
+done_p_paid:"Thank you. Your payment is complete. The clinic will contact you to confirm your appointment."},
+zh:{q_zep:"Zepbound（刷卡预付）",zep_first:"初诊从 2.5 mg 开始。",q_dose:"医生指示的剂量",q_qty:"支数（1支＝1周）",r_zep:"药品",r_total:"本次支付",r_paid:"已支付",
+review_note:"Zepbound 药费需刷卡预付，诊察费在诊所支付。在预约日3天前取消的，将退还 Zepbound 药费。",
+cta_pay:"前往支付",paying:"正在打开支付页面…",err_pay:"无法打开支付页面，请重试或致电诊所。",
+pc_checking_h:"正在确认支付…",pc_unpaid_h:"尚未完成支付",pc_unpaid_p:"完成支付后预约才会受理。",pc_go:"前往支付",
+pc_expired_h:"该预约已失效",pc_expired_p:"未在规定时间内完成支付，预约时段已释放。请重新预约。",
+pc_error_h:"无法确认支付状态",pc_error_p:"请刷新页面。如仍无法解决，请致电诊所。",
+done_p_paid:"感谢您的预约。支付已完成，诊所将与您联系确认。"},
+ko:{q_zep:"젭바운드 (카드 사전 결제)",zep_first:"초진은 2.5 mg부터 시작합니다.",q_dose:"의사에게 안내받은 용량",q_qty:"개수 (1개 = 1주분)",r_zep:"약",r_total:"결제 금액",r_paid:"결제 완료",
+review_note:"젭바운드 약값은 카드로 사전 결제합니다. 진찰료는 클리닉에서 결제합니다. 예약일 3일 전까지 취소하시면 젭바운드 결제 금액을 환불해 드립니다.",
+cta_pay:"결제하기",paying:"결제 페이지로 이동 중…",err_pay:"결제 페이지를 열 수 없습니다. 다시 시도하거나 클리닉으로 전화해 주세요.",
+pc_checking_h:"결제를 확인하고 있습니다…",pc_unpaid_h:"결제가 완료되지 않았습니다",pc_unpaid_p:"결제가 완료되어야 예약이 접수됩니다.",pc_go:"결제하기",
+pc_expired_h:"예약이 만료되었습니다",pc_expired_p:"시간 내에 결제가 완료되지 않아 예약 시간이 취소되었습니다. 다시 예약해 주세요.",
+pc_error_h:"결제를 확인할 수 없습니다",pc_error_p:"페이지를 새로 고침해 주세요. 문제가 계속되면 클리닉으로 전화해 주세요.",
+done_p_paid:"감사합니다. 결제가 완료되었습니다. 클리닉에서 예약 확정 연락을 드리겠습니다."},
+vi:{q_zep:"Zepbound (thanh toán trước bằng thẻ)",zep_first:"Bệnh nhân khám lần đầu bắt đầu với liều 2,5 mg.",q_dose:"LIỀU BÁC SĨ ĐÃ CHỈ ĐỊNH",q_qty:"SỐ BÚT TIÊM (1 BÚT = 1 TUẦN)",r_zep:"Thuốc",r_total:"Thanh toán ngay",r_paid:"Đã thanh toán",
+review_note:"Tiền thuốc Zepbound thanh toán trước bằng thẻ. Phí khám thanh toán tại phòng khám. Nếu hủy trước ngày hẹn ít nhất 3 ngày, tiền thuốc Zepbound sẽ được hoàn lại.",
+cta_pay:"Đến trang thanh toán",paying:"Đang mở trang thanh toán…",err_pay:"Không mở được trang thanh toán. Vui lòng thử lại hoặc gọi cho phòng khám.",
+pc_checking_h:"Đang kiểm tra thanh toán…",pc_unpaid_h:"Chưa hoàn tất thanh toán",pc_unpaid_p:"Lịch hẹn chỉ được ghi nhận sau khi thanh toán xong.",pc_go:"Đến trang thanh toán",
+pc_expired_h:"Lịch hẹn đã hết hạn",pc_expired_p:"Thanh toán không được hoàn tất kịp thời nên khung giờ đã bị hủy. Vui lòng đặt lại.",
+pc_error_h:"Không kiểm tra được thanh toán",pc_error_p:"Vui lòng tải lại trang. Nếu vẫn lỗi, hãy gọi cho phòng khám.",
+done_p_paid:"Cảm ơn bạn. Thanh toán đã hoàn tất. Phòng khám sẽ liên hệ để xác nhận lịch hẹn."},
+ja:{q_zep:"ゼップバウンド（カードで事前決済）",zep_first:"初診の方は2.5mgから開始します。",q_dose:"医師から指示された用量",q_qty:"本数（1本＝1週間分）",r_zep:"お薬",r_total:"今回のお支払い",r_paid:"お支払い済み",
+review_note:"ゼップバウンドのお薬代はカードでの事前決済です。診察料はクリニックでお支払いください。ご予約日の3日前までにキャンセルされた場合は、お薬代を返金いたします。",
+cta_pay:"お支払いへ進む",paying:"決済ページを開いています…",err_pay:"決済ページを開けませんでした。もう一度お試しいただくか、お電話ください。",
+pc_checking_h:"お支払いを確認しています…",pc_unpaid_h:"お支払いが完了していません",pc_unpaid_p:"お支払いが完了すると、ご予約の受付となります。",pc_go:"お支払いへ進む",
+pc_expired_h:"このご予約は無効になりました",pc_expired_p:"時間内にお支払いが完了しなかったため、予約枠を解放しました。お手数ですが、もう一度ご予約ください。",
+pc_error_h:"お支払いを確認できませんでした",pc_error_p:"このページを再読み込みしてください。解決しない場合はお電話ください。",
+done_p_paid:"ありがとうございます。お支払いが完了しました。クリニックから予約確定のご連絡をいたします。"}};
+for(const k in X4)Object.assign(T[k],X4[k]);
+const PRICE={"2.5":4720,"5":7460,"7.5":9350,"10":10600,"12.5":11900,"15":12900};
+const yen=n=>"¥"+Number(n).toLocaleString("en-US");
+const paidTok=(()=>{const v=new URLSearchParams(location.search).get("paid")||"";return /^[0-9a-f]{32}$/.test(v)?v:""})();
+let payOn=false, payState="checking", payUrl="", doneData=null;
 let AV={closed:[],full:{}};
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const LOCALE={en:"en-US",zh:"zh-CN",ko:"ko-KR",vi:"vi-VN",ja:"ja-JP"};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let lang="en";
-const st={step:0,place:"",visit:"",date:null,time:""};
+const st={step:0,place:"",visit:"",date:null,time:"",dose:"",qty:0};
+const medAmount=()=>st.dose&&st.qty?PRICE[st.dose]*st.qty:0;
+function renderMed(){
+  $("#medbox").hidden=!st.visit; $("#dose-wrap").hidden=st.visit!=="follow"; $("#zep-first").hidden=st.visit!=="first";
+  $("#doses").innerHTML=Object.keys(PRICE).map(d=>`<button type="button" class="slot${st.dose===d?" sel":""}" data-dose="${d}" aria-pressed="${st.dose===d}">${d} mg</button>`).join("");
+  $("#qtys").innerHTML=[1,2,3,4].map(n=>`<button type="button" class="slot${st.qty===n?" sel":""}" data-qty="${n}" aria-pressed="${st.qty===n}">${n}</button>`).join("");
+  $("#zep-total").textContent=medAmount()?yen(medAmount()):"—";
+}
+function renderPay(){
+  $("#pc-h").textContent=t("pc_"+payState+"_h"); $("#pc-p").textContent=payState==="checking"?"":t("pc_"+payState+"_p");
+  const g=$("#pc-go"); g.hidden=!(payState==="unpaid"&&payUrl); g.textContent=t("pc_go"); if(payUrl)g.href=payUrl;
+  $('[data-i="done_p"]').textContent=t(doneData?"done_p_paid":"done_p");
+}
 const t=k=>(T[lang][k]??T.en[k]??k);
 
 function pickLang(){
@@ -728,7 +800,7 @@ function applyLang(){
   const wf=new Intl.DateTimeFormat(LOCALE[lang],{weekday:"short"});
   $$("[data-d]").forEach(e=>{const d=new Date(2026,0,4+ +e.dataset.d);e.textContent=wf.format(d)}); // 2026-01-04 is a Sunday
   $("#lang").value=lang;
-  renderDays(); renderSlots(); renderReview(); renderBar();
+  renderDays(); renderSlots(); renderMed(); renderPay(); renderReview(); renderBar();
 }
 
 /* opening hours → slots (last reception is 15 min before closing) */
@@ -770,11 +842,13 @@ function syncQ(){
 }
 function renderReview(){
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  const rows=[["r_place",st.place?t(st.place==="clinic"?"in_clinic":"online"):""],["r_visit",st.visit?t(st.visit==="first"?"first":"follow"):""],
+  let rows=[["r_place",st.place?t(st.place==="clinic"?"in_clinic":"online"):""],["r_visit",st.visit?t(st.visit==="first"?"first":"follow"):""],
     ["r_when",whenText()],["r_name",$("#f-name").value.trim()],["r_contact",[$("#f-phone").value.trim(),$("#f-email").value.trim()].filter(Boolean).join("\n")]];
   const q=getQ(), y3=(v,tx)=>v==="yes"?(tx||t("have")):v==="no"?t("none"):"";
   rows.push(["r_addr",q.address],["r_body",q.height&&q.weight?q.height+" cm / "+q.weight+" kg":""],["r_cond",y3(q.cond,q.condText)],["r_med",y3(q.med,q.medText)],["r_alg",y3(q.allergy,q.allergyText)],["r_glp",q.glp1?t(q.glp1):""]);
   if(q.glp1==="yes"){rows.push(["r_blood",q.glp1Blood?t(q.glp1Blood):""]);if(q.glp1Blood==="yes")rows.push(["r_issue",q.glp1Issue?t(q.glp1Issue):""])}
+  if(st.dose&&st.qty)rows.push(["r_zep","Zepbound "+st.dose+" mg × "+st.qty],[doneData?"r_paid":"r_total",yen(doneData?doneData.amount:medAmount())]);
+  if(doneData)rows=rows.filter(r=>r[1]);
   const h=rows.map(r=>`<li><span>${t(r[0])}</span><b>${esc(r[1]).replace(/\n/g,"<br>")}</b></li>`).join("");
   $("#review").innerHTML=h; $("#review2").innerHTML=h;
 }
@@ -783,16 +857,17 @@ function renderBar(){
   $$(".pane").forEach(p=>p.classList.toggle("on",+p.dataset.pane===(s===0?1:s)));
   $$("#steps li").forEach((li,i)=>{li.classList.toggle("on",i+1===Math.max(1,s)&&s<6);li.classList.toggle("done",i+1<s)});
   $("#back").classList.toggle("on",s>=2&&s<=5);
-  if(s===0){L.textContent=t("cta_start");S.textContent=t("cta_start_s")}
+  if(s===7){L.textContent=t("cta_again");S.textContent=""}
+  else if(s===0){L.textContent=t("cta_start");S.textContent=t("cta_start_s")}
   else if(s<=4){L.textContent=t("cta_next");S.textContent=t("step").replace("{n}",s)+(s>=2&&whenText()?" · "+whenText():"")}
-  else if(s===5){L.textContent=t("cta_confirm");S.textContent=whenText()}
+  else if(s===5){L.textContent=t(payOn?"cta_pay":"cta_confirm");S.textContent=whenText()}
   else{L.textContent=t("cta_again");S.textContent=""}
   S.style.display=S.textContent?"":"none";
 }
 function showErr(k){const e=$("#err");e.textContent=k?t(k):"";e.classList.toggle("on",!!k);if(k)e.scrollIntoView({block:"center",behavior:"smooth"})}
 function toBook(){$("#book").scrollIntoView({behavior:"smooth",block:"start"})}
 function validate(){
-  if(st.step===1){return st.place&&st.visit?"":"err_pick"}
+  if(st.step===1){return st.place&&st.visit&&st.dose&&st.qty?"":"err_pick"}
   if(st.step===2){return st.date&&st.time?"":"err_time"}
   if(st.step===3){
     let bad=false;const req={name:v=>v.trim().length>1,dob:v=>!!v,phone:v=>v.replace(/\D/g,"").length>=8,email:v=>/^\S+@\S+\.\S+$/.test(v.trim())};
@@ -820,7 +895,8 @@ function validate(){
 }
 $("#cta").addEventListener("click",()=>{
   if(st.step===0){st.step=1;renderBar();toBook();return}
-  if(st.step===6){Object.assign(st,{step:1,place:"",visit:"",date:null,time:""});$$("#book input[type=radio]").forEach(r=>r.checked=false);
+  if(st.step>=6&&paidTok){location.href=location.pathname;return}
+  if(st.step===6){Object.assign(st,{step:1,place:"",visit:"",date:null,time:"",dose:"",qty:0});renderMed();$$("#book input[type=radio]").forEach(r=>r.checked=false);
     ["name","dob","phone","email","note"].forEach(k=>$("#f-"+k).value="");["kana","addr","chat","height","weight","cond-t","med-t","alg-t"].forEach(k=>$("#q-"+k).value="");$("#f-agree").checked=false;syncQ();renderDays();renderSlots();renderBar();toBook();return}
   const r=$("#book").getBoundingClientRect();
   if(r.top>innerHeight*0.6||r.bottom<120){toBook();return}
@@ -831,11 +907,12 @@ $("#cta").addEventListener("click",()=>{
 async function submit(){
   const c=$("#cta"); if(c.disabled)return; c.disabled=true; $("#cta-l").textContent=t("sending");
   const v=k=>$("#f-"+k).value.trim();
-  const r=await KC.createBooking({place:st.place,visit:st.visit,date:iso(st.date),time:st.time,name:v("name"),dob:v("dob"),phone:v("phone"),email:v("email"),jp:$("#f-jp").value,note:v("note"),lang,q:getQ()});
+  const r=await KC.createBooking({place:st.place,visit:st.visit,date:iso(st.date),time:st.time,name:v("name"),dob:v("dob"),phone:v("phone"),email:v("email"),jp:$("#f-jp").value,note:v("note"),lang,q:getQ(),med:{dose:st.dose,qty:st.qty,amount:medAmount()}});
+  if(r.payUrl){$("#cta-l").textContent=t("paying");location.href=r.payUrl;return}
   c.disabled=false;
   if(r.error){
     if(r.error==="full"){AV=await KC.availability();st.time="";st.step=2;renderDays();renderSlots()}
-    renderBar();showErr(r.error==="full"?"err_full":"err_send");return;
+    renderBar();showErr(r.error==="full"?"err_full":r.error==="pay"?"err_pay":"err_send");return;
   }
   $("#demo").hidden=r.mode==="server"; $("#ref").textContent=r.booking.ref;
   showErr(""); st.step=6; renderReview(); renderBar(); toBook();
@@ -844,17 +921,32 @@ async function submit(){
 $("#back").addEventListener("click",()=>{if(st.step>1){showErr("");st.step--;renderBar();toBook()}});
 $("#book").addEventListener("change",e=>{
   if(e.target.name==="place")st.place=e.target.value;
-  if(e.target.name==="visit")st.visit=e.target.value;
+  if(e.target.name==="visit"){st.visit=e.target.value;st.dose=st.visit==="first"?"2.5":"";renderMed()}
   if(st.step===0)st.step=1;
   syncQ();showErr("");renderBar();
 });
 $("#days").addEventListener("click",e=>{const b=e.target.closest(".day");if(!b||b.disabled)return;st.date=new Date(+b.dataset.k);st.time="";showErr("");renderDays();renderSlots();renderBar()});
 $("#slots").addEventListener("click",e=>{const b=e.target.closest(".slot");if(!b||b.disabled)return;st.time=b.dataset.t;showErr("");renderSlots();renderBar()});
 $('.pane[data-pane="4"]').addEventListener("input",e=>{const f=e.target.closest(".yn,.field[data-f]");if(f)f.classList.remove("bad")});
+$("#medbox").addEventListener("click",e=>{const b=e.target.closest(".slot");if(!b)return;if(b.dataset.dose)st.dose=b.dataset.dose;if(b.dataset.qty)st.qty=+b.dataset.qty;showErr("");renderMed();renderBar()});
+async function checkPayment(){ // 決済ページから戻ってきたとき：サーバーで支払いを確かめてから完了画面を出す
+  st.step=7;payState="checking";renderPay();renderBar();toBook();
+  const r=await KC.confirmPayment(paidTok);
+  if(r.state==="paid"){
+    const b=r.booking;doneData=b;
+    Object.assign(st,{step:6,place:b.place,visit:b.visit,date:new Date(b.date+"T00:00:00"),time:b.time,dose:b.med.dose,qty:b.med.qty});
+    $("#f-name").value=b.name;$("#ref").textContent=b.ref;$("#demo").hidden=true;
+    renderPay();renderReview();renderBar();toBook();return;
+  }
+  payState=r.state==="unpaid"?"unpaid":r.state==="expired"?"expired":"error";payUrl=r.payUrl||"";
+  renderPay();renderBar();
+}
 $("#lang").addEventListener("change",e=>{lang=e.target.value;try{localStorage.setItem("kc_lang",lang)}catch(_){}applyLang()});
 lang=pickLang(); applyLang();
 KC.availability().then(a=>{AV=a;renderDays();renderSlots()});
 KC.detect().then(m=>{if(m==="demo")$$(".pv").forEach(e=>e.hidden=false)});
+KC.payEnabled().then(v=>{payOn=v;renderBar()});
+if(paidTok)checkPayment();
 </script>
 </body>
 </html>

@@ -129,6 +129,11 @@ button.stat{text-align:left;cursor:pointer;width:100%}
 .pill.new{background:var(--warn-bg);color:var(--warn)}
 .pill.confirmed{background:var(--moss);color:var(--leaf-ink)}
 .pill.done{background:var(--sand);color:var(--bark)}
+.pill.pending{background:var(--sky);color:var(--sky-ink)}
+.payrow{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--sand);color:var(--bark);font-size:13.5px}
+.payrow.paid{background:var(--moss);color:var(--leaf-ink)}.payrow.pending{background:var(--sky);color:var(--sky-ink)}
+.payrow .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;font-size:14.5px}
+.payrow p{margin-top:4px}
 .pill.cancelled{background:#f1e2df;color:var(--red)}
 .empty{text-align:center;color:var(--muted);padding:48px 16px;background:var(--paper);border:1px dashed var(--line);border-radius:16px;margin-top:14px}
 
@@ -280,6 +285,19 @@ dl.qdl{grid-template-columns:132px 1fr}
         <p class="d">同じ時間に何人まで予約を受けるかを決めます。上限に達した時間は、予約サイトで選べなくなります。</p>
         <div class="addrow"><input type="number" class="in" id="cap" min="1" max="20" inputmode="numeric" aria-label="受付人数"><button class="btn pri" id="cap-save">保存</button></div>
       </div>
+      <div class="card" id="paycard">
+        <h2>Squareオンライン決済の設定</h2>
+        <p class="d" id="pc-state"></p>
+        <div id="pc-form">
+          <div class="two">
+            <div class="f"><label class="lbl" for="pc-env">使う環境</label><select id="pc-env"><option value="sandbox">テスト環境（実際のお金は動きません）</option><option value="production">本番</option></select></div>
+            <div class="f"><label class="lbl" for="pc-loc">店舗ID（空なら自動で選びます）</label><input id="pc-loc" autocomplete="off"></div>
+          </div>
+          <div class="f"><label class="lbl" for="pc-token">アクセストークン</label><input id="pc-token" type="password" autocomplete="new-password"></div>
+          <div class="acts" style="margin-top:14px"><button class="btn pri" id="pc-save">保存</button><span class="sp"></span><button class="btn" id="pc-test">接続テスト</button></div>
+          <p class="msg" id="pc-msg" hidden></p>
+        </div>
+      </div>
       <div class="card" id="mailcard">
         <h2>メール送信の設定</h2>
         <p class="d" id="mc-state"></p>
@@ -347,7 +365,11 @@ dl.qdl{grid-template-columns:132px 1fr}
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ST={new:"未確認",confirmed:"確定",done:"来院済",cancelled:"キャンセル"};
+const PAY={paid:"支払い済み",pending:"支払い待ち（決済ページで手続き中）",expired:"未払いのため自動キャンセル",refunded:"返金済み",none:"事前決済なし",demo:"デモ表示（実際の決済なし）"};
+const yen=n=>"¥"+Number(n||0).toLocaleString("en-US");
+const medTxt=b=>b.med?"ゼップバウンド "+b.med.dose+"mg × "+b.med.qty+"本":"";
+const refundBy=b=>addDays(b.date,-3); // この日までのキャンセルは返金
+const ST={pending:"支払い待ち",new:"未確認",confirmed:"確定",done:"来院済",cancelled:"キャンセル"};
 const LANG={en:"English",zh:"中文",ko:"한국어",vi:"Tiếng Việt",ja:"日本語"};
 const JP={jp0:"話せない",jp1:"少し話せる",jp2:"日常会話ができる"};
 const pad=n=>String(n).padStart(2,"0");
@@ -426,7 +448,7 @@ async function load(){
   const [a,b]=await Promise.all([KC.list(),KC.getSettings()]);
   if(a.error==="auth"||b.error==="auth"){return boot()}
   if(a.bookings){all=a.bookings;detectNew()} if(b.settings)settings=b.settings;
-  render(); renderSettings(); loadMail();
+  render(); renderSettings(); loadMail(); loadPay();
 }
 function matches(b){
   const q=$("#q").value.trim().toLowerCase(), p=$("#period").value, t=today();
@@ -569,11 +591,14 @@ function openDetail(id){
       <dt>日本語</dt><dd>${JP[b.jp]||"—"}</dd>
       <dt>伝えたいこと</dt><dd>${esc(b.note)||"—"}</dd>
     </dl>
+    ${b.med||b.pay?`<div class="payrow ${b.pay?b.pay.status:""}"><div class="top"><span>${esc(medTxt(b))||"お薬の選択なし"}${b.pay?"　"+yen(b.pay.amount):""}</span>${b.pay&&b.pay.status==="paid"?'<button type="button" class="btn" id="d-refund">返金してキャンセル</button>':""}</div>
+      <p>${b.pay?(PAY[b.pay.status]||"")+(b.pay.refundedAt?"（"+fmtDT(b.pay.refundedAt)+"）":b.pay.paidAt?"（"+fmtDT(b.pay.paidAt)+"）":"")+(b.pay.env==="sandbox"?"　※テスト環境":""):"事前決済なし"}</p>
+      ${b.pay&&b.pay.status==="paid"?`<p>返金できるキャンセル期限：${dfmt(refundBy(b))}まで（予約日の3日前）${today()>refundBy(b)?"　<b>期限を過ぎています</b>":""}</p>`:""}</div>`:""}
     <div class="qhead"><span class="lbl">問診票</span>${b.q?'<button type="button" class="btn pri" id="d-pdf">問診票をPDFでダウンロード</button>':""}</div>
     ${b.q?`<dl class="qdl">${qRows(b).map(r=>`<dt>${r[0]}</dt><dd>${r[2]?"<b>"+esc(r[1])+"</b>":esc(r[1])}</dd>`).join("")}</dl>`:'<p class="noq">問診票の記入はありません（電話予約などの院内登録、または問診票の追加前に入った予約）。</p>'}
     <div class="mailrow${b.mailedAt?" sent":""}"><span>${b.mailedAt?"確定メール送信済み（"+fmtDT(b.mailedAt)+"）":b.email?"確定メールはまだ送っていません":"メールアドレスの登録がありません"}</span><button type="button" class="btn pri" id="d-mail" ${b.email?"":"disabled"}>${b.mailedAt?"もう一度送る":"予約確定メールを送る"}</button></div>
     <span class="lbl">状態</span>
-    <div class="sts" id="d-st">${Object.keys(ST).map(k=>`<button type="button" data-v="${k}" class="${b.status===k?"on":""}">${ST[k]}</button>`).join("")}</div>
+    <div class="sts" id="d-st">${Object.keys(ST).filter(k=>k!=="pending").map(k=>`<button type="button" data-v="${k}" class="${b.status===k?"on":""}">${ST[k]}</button>`).join("")}</div>${b.status==="pending"?'<p class="meta" style="margin:8px 0 0">いまは「支払い待ち」です。支払いが確認されると自動で「未確認」になり、30分たっても未払いの場合は自動でキャンセルになります。</p>':""}
     <div class="two">
       <div><label class="lbl" for="d-date">日付</label><input type="date" class="in" id="d-date" value="${esc(b.date)}"></div>
       <div><label class="lbl" for="d-time">時間</label><select class="in" id="d-time">${[...new Set(TIMES.concat(b.time))].sort().map(x=>`<option ${x===b.time?"selected":""}>${x}</option>`).join("")}</select></div>
@@ -587,10 +612,18 @@ $("#dlg").addEventListener("click",async e=>{
   const s=e.target.closest("#d-st button");
   if(s){$$("#d-st button").forEach(x=>x.classList.toggle("on",x===s));return}
   if(e.target.id==="d-save"){
-    const r=await KC.update(cur.id,{status:$("#d-st .on").dataset.v,date:$("#d-date").value||cur.date,time:$("#d-time").value,memo:$("#d-memo").value});
+    const r=await KC.update(cur.id,{status:($("#d-st .on")||{dataset:{}}).dataset.v,date:$("#d-date").value||cur.date,time:$("#d-time").value,memo:$("#d-memo").value});
     if(await guard(r))return; $("#dlg").close(); toast("保存しました"); load();
   }
   if(e.target.id==="d-pdf"){qPdf(cur);return}
+  if(e.target.id==="d-refund"){
+    const late=today()>refundBy(cur);
+    if(!confirm(cur.name+" さんに "+yen(cur.pay.amount)+" を全額返金し、この予約をキャンセルにします。\n返金は取り消せません。よろしいですか？"+(late?"\n\n※返金できるキャンセル期限（予約日の3日前）を過ぎています。":"")))return;
+    e.target.disabled=true;const r=await KC.refund(cur.id);
+    if(r.error==="auth"){await boot();return}
+    if(r.error){e.target.disabled=false;alert("返金できませんでした。"+(r.detail||"通信を確認してください。"));return}
+    $("#dlg").close(); toast("返金し、予約をキャンセルにしました"); load();return;
+  }
   if(e.target.id==="d-mail"){$("#dlg").close();openMail(cur);return}
   if(e.target.id==="d-del"){
     if(!confirm(cur.name+" さんの予約を削除します。元に戻せません。よろしいですか？"))return;
@@ -624,10 +657,10 @@ $("#add-f").addEventListener("submit",async e=>{
   if(await guard(r))return; if(view!=="all"){selDate=$("#a-date").value;ym=selDate.slice(0,7)} $("#dlg-add").close(); toast("登録しました"); load();
 });
 $("#csv").addEventListener("click",()=>{
-  const cols=[["ref","予約番号"],["status","状態"],["date","日付"],["time","時間"],["name","名前"],["place","受診方法"],["visit","区分"],["phone","電話"],["email","メール"],["dob","生年月日"],["lang","言語"],["jp","日本語"],["note","伝えたいこと"],["q.kana","読み"],["q.address","住所"],["q.chat","アプリID"],["q.height","身長cm"],["q.weight","体重kg"],["q.cond","持病"],["q.med","服用中の薬"],["q.allergy","アレルギー"],["q.glp1","GLP-1使用歴"],["q.glp1Blood","定期的な採血"],["q.glp1Issue","採血結果の問題"],["memo","院内メモ"],["createdAt","受付日時"]];
+  const cols=[["ref","予約番号"],["status","状態"],["date","日付"],["time","時間"],["name","名前"],["place","受診方法"],["visit","区分"],["phone","電話"],["email","メール"],["dob","生年月日"],["lang","言語"],["jp","日本語"],["note","伝えたいこと"],["q.kana","読み"],["q.address","住所"],["q.chat","アプリID"],["q.height","身長cm"],["q.weight","体重kg"],["q.cond","持病"],["q.med","服用中の薬"],["q.allergy","アレルギー"],["q.glp1","GLP-1使用歴"],["q.glp1Blood","定期的な採血"],["q.glp1Issue","採血結果の問題"],["med","お薬"],["amount","事前決済額"],["pay","支払い"],["memo","院内メモ"],["createdAt","受付日時"]];
   const QT={cond:"condText",med:"medText",allergy:"allergyText"};
   const qv=(q,k)=>!q?"":QT[k]?qAr(q[k],q[QT[k]]):k.startsWith("glp1")?(q[k]?qYn(q[k]):""):(q[k]??"");
-  const val=(b,k)=>k.startsWith("q.")?qv(b.q,k.slice(2)):k==="status"?ST[b.status]:k==="place"?(b.place==="online"?"オンライン":"来院"):k==="visit"?(b.visit==="follow"?"再診":"初診"):k==="lang"?(LANG[b.lang]||""):k==="jp"?(JP[b.jp]||""):(b[k]??"");
+  const val=(b,k)=>k==="med"?medTxt(b):k==="amount"?(b.pay?b.pay.amount:""):k==="pay"?(b.pay?PAY[b.pay.status]||"":""):k.startsWith("q.")?qv(b.q,k.slice(2)):k==="status"?ST[b.status]:k==="place"?(b.place==="online"?"オンライン":"来院"):k==="visit"?(b.visit==="follow"?"再診":"初診"):k==="lang"?(LANG[b.lang]||""):k==="jp"?(JP[b.jp]||""):(b[k]??"");
   const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
   const rows=(view==="day"?all.filter(b=>b.date===selDate):view==="month"?all.filter(b=>b.date.slice(0,7)===ym):all.filter(matches)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   const csv="﻿"+[cols.map(c=>q(c[1])).join(",")].concat(rows.map(b=>cols.map(c=>q(val(b,c[0]))).join(","))).join("\r\n");
@@ -661,7 +694,7 @@ Booking number: ${v.ref}
 
 ${v.online?"We will contact you separately with details on how to join the online consultation.":"Address: 2-6-2 Koshoji, Umi-machi, Kasuya-gun, Fukuoka 811-2123, Japan\nMap: "+MAP_URL+"\nParking is available."}
 
-Consultation fee: ¥${v.fee} (tax included). The medicine is charged separately.
+Consultation fee: ¥${v.fee} (tax included).${v.paid?" Zepbound "+v.med+": ¥"+v.paid+" paid in advance.":" The medicine is charged separately."}
 This treatment is not covered by health insurance.
 
 To change or cancel your appointment, please call 092-410-0127 (from overseas: +81-92-410-0127).
@@ -678,7 +711,7 @@ zh:{s:"预约已确认｜小山内科诊所（Koyama Internal Medicine Clinic）
 
 ${v.online?"线上问诊的参加方法，诊所将另行与您联系。":"地址：福冈县糟屋郡宇美町光正寺 2-6-2（邮编 811-2123）\n地图："+MAP_URL+"\n设有停车场。"}
 
-诊察费：${v.fee} 日元（含税），药费另计。
+诊察费：${v.fee} 日元（含税）${v.paid?"。Zepbound "+v.med+"：已预付 "+v.paid+" 日元。":"，药费另计。"}
 本治疗不适用医疗保险。
 
 如需更改或取消预约，请致电 092-410-0127（海外拨打：+81-92-410-0127）。
@@ -695,7 +728,7 @@ ko:{s:"예약이 확정되었습니다｜고야마 내과 클리닉",b:v=>`${v.n
 
 ${v.online?"온라인 진료 참여 방법은 클리닉에서 별도로 연락드리겠습니다.":"주소: 후쿠오카현 가스야군 우미마치 고쇼지 2-6-2 (우편번호 811-2123)\n지도: "+MAP_URL+"\n주차장이 있습니다."}
 
-진찰료: ${v.fee}엔 (세금 포함). 약값은 별도입니다.
+진찰료: ${v.fee}엔 (세금 포함).${v.paid?" 젭바운드 "+v.med+": "+v.paid+"엔 사전 결제 완료.":" 약값은 별도입니다."}
 이 치료는 건강보험이 적용되지 않습니다.
 
 예약 변경·취소는 092-410-0127 (해외에서는 +81-92-410-0127)로 전화해 주세요.
@@ -712,7 +745,7 @@ Mã đặt lịch: ${v.ref}
 
 ${v.online?"Phòng khám sẽ liên hệ riêng với bạn về cách tham gia buổi khám trực tuyến.":"Địa chỉ: 2-6-2 Koshoji, Umi-machi, Kasuya-gun, Fukuoka 811-2123, Nhật Bản\nBản đồ: "+MAP_URL+"\nCó bãi đỗ xe."}
 
-Phí khám: ${v.fee} yên (đã gồm thuế). Tiền thuốc tính riêng.
+Phí khám: ${v.fee} yên (đã gồm thuế).${v.paid?" Zepbound "+v.med+": đã thanh toán trước "+v.paid+" yên.":" Tiền thuốc tính riêng."}
 Điều trị này không được bảo hiểm y tế chi trả.
 
 Để đổi hoặc hủy lịch hẹn, vui lòng gọi 092-410-0127 (từ nước ngoài: +81-92-410-0127).
@@ -729,7 +762,7 @@ ja:{s:"ご予約が確定しました｜こやま内科クリニック",b:v=>`${
 
 ${v.online?"オンライン診療の参加方法は、当院より別途ご連絡いたします。":"住所：〒811-2123 福岡県糟屋郡宇美町光正寺2-6-2\n地図："+MAP_URL+"\n駐車場がございます。"}
 
-診察料：${v.fee}円（税込）。お薬代は別途かかります。
+診察料：${v.fee}円（税込）${v.paid?"。ゼップバウンド "+v.med+"："+v.paid+"円（事前決済済み）。":"。お薬代は別途かかります。"}
 この治療は保険適用外です。
 
 ご予約の変更・キャンセルは、お電話（092-410-0127）でご連絡ください。
@@ -738,8 +771,36 @@ ${v.online?"オンライン診療の参加方法は、当院より別途ご連�
 https://koyama-naika.com/`}};
 function mailTemplate(b,lang){
   const L=MT[lang]||MT.en, when=new Intl.DateTimeFormat(MLOC[lang]||"en-US",{year:"numeric",month:"long",day:"numeric",weekday:"long"}).format(new Date(b.date+"T00:00:00"))+" "+b.time;
-  return {subject:L.s,body:L.b({name:b.name,when,ref:b.ref,online:b.place==="online",fee:b.visit==="follow"?"1,000":"3,000"})};
+  return {subject:L.s,body:L.b({name:b.name,when,ref:b.ref,online:b.place==="online",fee:b.visit==="follow"?"1,000":"3,000",med:b.med?b.med.dose+"mg × "+b.med.qty:"",paid:b.pay&&b.pay.status==="paid"?Number(b.pay.amount).toLocaleString("en-US"):""})};
 }
+/* ---- Squareオンライン決済の設定 ---- */
+let payInfo={configured:false};
+async function loadPay(){
+  payInfo=await KC.payStatus();
+  const demo=!!payInfo.demo;
+  $("#pc-form").hidden=demo;
+  $("#pc-state").textContent=demo?"プレビュー版では決済は動きません（予約サイトでは金額の表示までを確認できます）。"
+    :payInfo.configured?"設定済みです（"+(payInfo.env==="production"?"本番":"テスト環境")+"・店舗："+(payInfo.locationName||payInfo.locationId)+"・通貨："+payInfo.currency+"）。予約サイトでは、確認のあとSquareの決済ページへ進みます。"
+    :"まだ設定されていません。未設定の間は、予約サイトは決済なしで予約を受け付けます。アクセストークンを保存して「接続テスト」を押すと有効になります。";
+  if(!demo&&document.activeElement.closest("#pc-form")==null){
+    $("#pc-env").value=payInfo.env||"sandbox";$("#pc-loc").value=payInfo.locationId||"";
+    $("#pc-token").placeholder=payInfo.hasToken?"登録済み（変えるときだけ入力）":"";
+  }
+}
+function pcMsg(t,ok){const e=$("#pc-msg");e.textContent=t;e.hidden=!t;e.classList.toggle("ok",!!ok)}
+$("#pc-save").addEventListener("click",async()=>{
+  const r=await KC.savePayConfig({env:$("#pc-env").value,locationId:$("#pc-loc").value,accessToken:$("#pc-token").value});
+  if(r.error==="auth"){await boot();return}
+  if(r.error){pcMsg("保存できませんでした。");return}
+  $("#pc-token").value="";pcMsg("保存しました。「接続テスト」でSquareにつながるか確認してください。",true);loadPay();
+});
+$("#pc-test").addEventListener("click",async()=>{
+  pcMsg("確認中…",true);const r=await KC.testPay();
+  if(r.error==="auth"){await boot();return}
+  if(r.error){pcMsg(r.error==="noconfig"?"先にアクセストークンを保存してください。":"接続できませんでした。"+(r.detail||""));return}
+  await loadPay();
+  pcMsg("接続できました。店舗："+(r.locationName||r.locationId)+"（通貨 "+r.currency+"）"+(r.currency!=="JPY"?"　※通貨が日本円ではありません。テスト環境では動作確認できますが、本番では日本円の店舗をお使いください。":""),true);
+});
 let mailInfo={configured:false}, mcur=null;
 async function loadMail(){
   mailInfo=await KC.mailStatus();
@@ -804,8 +865,8 @@ let known=null, popN=0, soundOn=true, actx=null, polling=false;
 try{soundOn=localStorage.getItem("kc_sound")!=="off"}catch(e){}
 const TITLE=document.title;
 function detectNew(){
-  if(known===null){known=new Set(all.map(b=>b.id));return}
-  for(const b of all){if(known.has(b.id))continue;known.add(b.id);if(b.source==="web")notify(b)}
+  if(known===null){known=new Set(all.filter(b=>b.status!=="pending").map(b=>b.id));return}
+  for(const b of all){if(b.status==="pending"||known.has(b.id))continue;known.add(b.id);if(b.source==="web")notify(b)}
 }
 function chime(){
   if(!soundOn)return;
