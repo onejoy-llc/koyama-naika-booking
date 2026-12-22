@@ -48,6 +48,23 @@ function fullMap(list, cap) {
 }
 const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
 const str = (v, n) => String(v == null ? "" : v).trim().slice(0, n);
+// 問診票（予約サイトで患者さんが入力）
+const yn = v => (v === "yes" || v === "no" ? v : "");
+function cleanQ(q) {
+  if (!q || typeof q !== "object") return null;
+  const num = (v, a, b) => { const n = Math.round(parseFloat(v) * 10) / 10; return n >= a && n <= b ? n : ""; };
+  const o = {
+    kana: str(q.kana, 80), address: str(q.address, 200), chat: str(q.chat, 80),
+    height: num(q.height, 100, 250), weight: num(q.weight, 25, 400),
+    cond: yn(q.cond), condText: str(q.condText, 500), med: yn(q.med), medText: str(q.medText, 500),
+    allergy: yn(q.allergy), allergyText: str(q.allergyText, 500),
+    glp1: yn(q.glp1), glp1Blood: yn(q.glp1Blood), glp1Issue: yn(q.glp1Issue)
+  };
+  if (o.cond !== "yes") o.condText = ""; if (o.med !== "yes") o.medText = ""; if (o.allergy !== "yes") o.allergyText = "";
+  if (o.glp1 !== "yes") o.glp1Blood = ""; if (o.glp1Blood !== "yes") o.glp1Issue = "";
+  return o;
+}
+const qComplete = q => !!(q && q.address && q.height && q.weight && q.cond && q.med && q.allergy && q.glp1);
 function newRecord(b, source) {
   return {
     id: crypto.randomBytes(8).toString("hex"),
@@ -57,7 +74,7 @@ function newRecord(b, source) {
     date: b.date, time: b.time,
     name: str(b.name, 80), dob: isDate(b.dob) ? b.dob : "", phone: str(b.phone, 30), email: str(b.email, 120),
     jp: ["jp0", "jp1", "jp2"].includes(b.jp) ? b.jp : "", lang: ["en", "zh", "ko", "vi", "ja"].includes(b.lang) ? b.lang : "",
-    note: str(b.note, 1000), memo: str(b.memo, 1000)
+    note: str(b.note, 1000), memo: str(b.memo, 1000), q: cleanQ(b.q)
   };
 }
 
@@ -159,6 +176,7 @@ async function api(req, res, p) {
   if (p === "/api/bookings" && m === "POST") { // 患者さんからの予約
     const b = await body(req), s = getSettings();
     if (!str(b.name, 80) || !str(b.phone, 30) || !/^\S+@\S+\.\S+$/.test(str(b.email, 120)) || !isDate(b.date) || !isTime(b.time) || !isDate(b.dob)) return send(res, 400, { error: "invalid" });
+    if (!qComplete(cleanQ(b.q))) return send(res, 400, { error: "invalid" });
     const age = (Date.now() - new Date(b.dob + "T00:00:00")) / (365.2425 * 864e5);
     if (age < 20) return send(res, 400, { error: "age" });
     if (b.date <= todayStr() || s.closed.includes(b.date) || !slotsFor(b.date).includes(b.time)) return send(res, 409, { error: "full" });

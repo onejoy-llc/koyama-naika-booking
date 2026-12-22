@@ -155,6 +155,11 @@ dd a{color:var(--leaf-deep);font-weight:600}
 .mailrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 12px 10px 14px;border-radius:14px;background:var(--sky);color:var(--sky-ink);font-size:13.5px;font-weight:600}
 .mailrow.sent{background:var(--moss);color:var(--leaf-ink)}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0 8px}
+.qhead .lbl{margin:0;font-size:15px}
+dl.qdl{grid-template-columns:132px 1fr}
+.qdl b{color:var(--warn)}
+.noq{font-size:13.5px;color:var(--muted);padding:12px 14px;border:1px dashed var(--line);border-radius:14px}
 .ref{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--cream)}
 .ref summary{cursor:pointer;padding:10px 14px;font-size:13.5px;font-weight:700;color:var(--bark)}
 .ref pre{white-space:pre-wrap;font:inherit;font-size:13.5px;padding:0 14px 14px;color:var(--bark);margin:0}
@@ -452,6 +457,104 @@ function render(){
   }
   $("#list").innerHTML=h;
 }
+/* ---- 問診票 ---- */
+const qYn=v=>v==="yes"?"はい":v==="no"?"いいえ":"—";
+const qAr=(v,t)=>v==="yes"?"あり"+(t?"："+t:""):v==="no"?"なし":"—";
+function qRows(b){ // [項目, 内容, 強調するか]
+  const q=b.q||{};
+  const r=[["読み（カタカナ）",q.kana||"—"],["住所（居住地）",q.address||"—"],["連絡用アプリID",q.chat||"—"],
+    ["身長／体重",(q.height||"—")+" cm ／ "+(q.weight||"—")+" kg"],
+    ["持病",qAr(q.cond,q.condText),q.cond==="yes"],["服用中の薬",qAr(q.med,q.medText),q.med==="yes"],["アレルギー",qAr(q.allergy,q.allergyText),q.allergy==="yes"],
+    ["GLP-1製剤の使用歴",qYn(q.glp1)]];
+  if(q.glp1==="yes"){r.push(["使用後の定期的な採血",qYn(q.glp1Blood)]);if(q.glp1Blood==="yes")r.push(["採血結果の問題",qYn(q.glp1Issue),q.glp1Issue==="yes"])}
+  return r;
+}
+/* 問診票PDF：画面の中で用紙（A4）を描き、そのままPDFファイルにする。追加ソフト不要・どの言語の入力でも文字化けしない */
+const QF='"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK JP",sans-serif';
+function qCanvases(b){
+  const W=1654,H=2339,M=130,CW=W-M*2,INK="#1a1a1a",q=b.q||{},pages=[];let x,y;
+  const page=()=>{const c=document.createElement("canvas");c.width=W;c.height=H;x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);x.fillStyle=INK;x.strokeStyle=INK;pages.push(c);y=M};
+  const font=(s,w)=>{x.font=(w||400)+" "+s+"px "+QF};
+  const need=h=>{if(y+h>H-M)page()};
+  const rule=()=>{x.fillStyle="#c9c9c4";x.fillRect(M,y,CW,2);x.fillStyle=INK};
+  const wrap=(text,maxW)=>{const out=[];
+    for(const para of String(text).split(/\r?\n/)){let line="";
+      for(const tok of para.match(/[\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]|[^\s\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]+|\s+/g)||[]){
+        if(x.measureText(line+tok).width<=maxW){line+=tok;continue}
+        if(line.trim()){out.push(line.trimEnd());line=""}
+        let t=tok.trimStart();
+        while(x.measureText(t).width>maxW){let n=1;while(n<t.length&&x.measureText(t.slice(0,n+1)).width<=maxW)n++;out.push(t.slice(0,n));t=t.slice(n)}
+        line=t;
+      }
+      out.push(line.trimEnd());
+    }
+    return out.length?out:[""]};
+  const row=(lb,val)=>{const LW=330;font(32);const ls=wrap(val||"—",CW-LW-10),h=ls.length*46+30;need(h);
+    font(27,700);x.fillStyle="#444";x.fillText(lb,M+6,y+47);x.fillStyle=INK;font(32);
+    ls.forEach((l,i)=>x.fillText(l,M+LW,y+49+i*46));y+=h;rule()};
+  const box=(bx,by,on)=>{x.lineWidth=3;x.strokeRect(bx,by,32,32);if(on){x.lineWidth=5;x.lineJoin=x.lineCap="round";x.beginPath();x.moveTo(bx+6,by+17);x.lineTo(bx+14,by+25);x.lineTo(bx+27,by+6);x.stroke()}};
+  const ask=(qtext,opts,dl,dt)=>{ // opts=[[選択肢, 選ばれているか], …]
+    font(32);let dx=M+24;opts.forEach(o=>dx+=44+x.measureText(o[0]).width+48);
+    const lx=dx;if(dl)dx+=x.measureText(dl+"：").width;
+    const ls=dl&&dt?wrap(dt,W-M-dx-6):[""];
+    font(28,700);const ql=wrap(qtext,CW-12),h=ql.length*40+14+ls.length*46+16;need(h);
+    ql.forEach((l,i)=>x.fillText(l,M+6,y+42+i*40));y+=ql.length*40+14;
+    let cx=M+24;opts.forEach(o=>{font(32);const w=x.measureText(o[0]).width;box(cx,y+8,o[1]);font(32,o[1]?700:400);x.fillText(o[0],cx+44,y+36);cx+=44+w+48});
+    if(dl){font(32);x.fillStyle="#444";x.fillText(dl+"：",lx,y+36);x.fillStyle=INK;ls.forEach((l,i)=>x.fillText(l,dx,y+36+i*46))}
+    y+=ls.length*46+16;rule()};
+  const yn=v=>[["はい",v==="yes"],["いいえ",v==="no"]], ar=v=>[["なし",v==="no"],["あり",v==="yes"]];
+
+  page();
+  x.textAlign="center";font(52,700);x.fillText("こやま内科クリニック　問診票",W/2,y+52);
+  font(24);x.fillStyle="#666";x.fillText("Koyama Internal Medicine Clinic  /  Medical Questionnaire",W/2,y+98);x.textAlign="left";x.fillStyle=INK;y+=132;
+  x.fillStyle="#f1f1ec";x.fillRect(M,y,CW,128);x.fillStyle=INK;font(27);
+  x.fillText("予約番号　"+b.ref,M+24,y+50);x.fillText("予約日時　"+b.date.slice(0,4)+"年"+dfmt(b.date)+" "+b.time,M+CW/2-40,y+50);
+  x.fillText("受診　　　"+(b.place==="online"?"オンライン診療":"来院")+"／"+(b.visit==="follow"?"再診":"初診"),M+24,y+98);
+  x.fillText("記入日時　"+new Date(b.createdAt).getFullYear()+"/"+fmtDT(b.createdAt)+(LANG[b.lang]?"（"+LANG[b.lang]+"で入力）":""),M+CW/2-40,y+98);
+  y+=128+22;rule();
+  let age="";if(b.dob){const d=new Date(b.dob+"T00:00:00"),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;age="（"+a+"歳）"}
+  row("① お名前",b.name);
+  row("　 読み（カタカナ）",q.kana);
+  row("　 生年月日",b.dob?b.dob.replace(/-/g,"/")+age:"");
+  row("② ご住所（居住地）",q.address);
+  row("③ 連絡先",[b.phone&&"電話　"+b.phone,b.email&&"メール　"+b.email,q.chat&&"アプリID　"+q.chat].filter(Boolean).join("\n"));
+  row("④ 身長　⑤ 体重",(q.height||"　　")+" cm　　／　　"+(q.weight||"　　")+" kg");
+  ask("⑥ 持病はありますか？",ar(q.cond),"内容",q.condText);
+  ask("⑦ 現在服用中のお薬はありますか？",ar(q.med),"薬名",q.medText);
+  ask("⑧ アレルギーはありますか？",ar(q.allergy),"内容",q.allergyText);
+  ask("⑨ 日本語での会話は可能ですか？",[["はい",b.jp==="jp2"],["少しだけ",b.jp==="jp1"],["いいえ",b.jp==="jp0"]]);
+  ask("⑩ GLP-1製剤（マンジャロ・ゼップバウンド等）の使用歴はありますか？",yn(q.glp1));
+  ask("⑪ GLP-1製剤の使用後、自国内で定期的に採血を受けていますか？（⑩が「はい」の方）",yn(q.glp1Blood));
+  ask("⑫ 採血上、問題はありますか？（⑪が「はい」の方）",yn(q.glp1Issue));
+  row("医師に伝えたいこと",b.note);
+  pages.forEach((c,i)=>{x=c.getContext("2d");font(22);x.fillStyle="#777";x.textAlign="left";x.fillText("予約サイトでご本人が入力した内容です。　予約番号 "+b.ref,M,H-70);x.textAlign="right";x.fillText((i+1)+" / "+pages.length,W-M,H-70)});
+  return pages;
+}
+function buildPdf(pages){ // 用紙の画像をA4サイズのPDFにまとめる
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const push=d=>{const u=typeof d==="string"?enc.encode(d):d;parts.push(u);len+=u.length};
+  const obj=(n,dict,stream)=>{offs[n]=len;push(n+" 0 obj\n"+dict+"\n");if(stream){push("stream\n");push(stream);push("\nendstream\n")}push("endobj\n")};
+  push("%PDF-1.4\n");push(new Uint8Array([0x25,0xE2,0xE3,0xCF,0xD3,0x0A]));
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Count "+pages.length+" /Kids ["+pages.map((_,i)=>(3+i*3)+" 0 R").join(" ")+"] >>");
+  pages.forEach((c,i)=>{
+    const bin=atob(c.toDataURL("image/jpeg",0.92).split(",")[1]),jpg=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)jpg[k]=bin.charCodeAt(k);
+    const n=3+i*3,cs="q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
+    obj(n,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 "+(n+2)+" 0 R >> >> /Contents "+(n+1)+" 0 R >>");
+    obj(n+1,"<< /Length "+cs.length+" >>",cs);
+    obj(n+2,"<< /Type /XObject /Subtype /Image /Width "+c.width+" /Height "+c.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpg.length+" >>",jpg);
+  });
+  const xref=len,N=2+pages.length*3;
+  push("xref\n0 "+(N+1)+"\n0000000000 65535 f \n"+Array.from({length:N},(_,i)=>String(offs[i+1]).padStart(10,"0")+" 00000 n \n").join(""));
+  push("trailer\n<< /Size "+(N+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n");
+  return new Blob(parts,{type:"application/pdf"});
+}
+function qPdf(b){
+  if(!b||!b.q)return;
+  const a=document.createElement("a");a.href=URL.createObjectURL(buildPdf(qCanvases(b)));
+  a.download="問診票_"+b.ref+"_"+String(b.name).replace(/[\\/:*?"<>|\s]+/g,"_").slice(0,40)+".pdf";
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);toast("問診票PDFをダウンロードしました");
+}
 function openDetail(id){
   cur=all.find(b=>b.id===id); if(!cur)return;
   const b=cur, c=new Date(b.createdAt);
@@ -466,6 +569,8 @@ function openDetail(id){
       <dt>日本語</dt><dd>${JP[b.jp]||"—"}</dd>
       <dt>伝えたいこと</dt><dd>${esc(b.note)||"—"}</dd>
     </dl>
+    <div class="qhead"><span class="lbl">問診票</span>${b.q?'<button type="button" class="btn pri" id="d-pdf">問診票をPDFでダウンロード</button>':""}</div>
+    ${b.q?`<dl class="qdl">${qRows(b).map(r=>`<dt>${r[0]}</dt><dd>${r[2]?"<b>"+esc(r[1])+"</b>":esc(r[1])}</dd>`).join("")}</dl>`:'<p class="noq">問診票の記入はありません（電話予約などの院内登録、または問診票の追加前に入った予約）。</p>'}
     <div class="mailrow${b.mailedAt?" sent":""}"><span>${b.mailedAt?"確定メール送信済み（"+fmtDT(b.mailedAt)+"）":b.email?"確定メールはまだ送っていません":"メールアドレスの登録がありません"}</span><button type="button" class="btn pri" id="d-mail" ${b.email?"":"disabled"}>${b.mailedAt?"もう一度送る":"予約確定メールを送る"}</button></div>
     <span class="lbl">状態</span>
     <div class="sts" id="d-st">${Object.keys(ST).map(k=>`<button type="button" data-v="${k}" class="${b.status===k?"on":""}">${ST[k]}</button>`).join("")}</div>
@@ -485,6 +590,7 @@ $("#dlg").addEventListener("click",async e=>{
     const r=await KC.update(cur.id,{status:$("#d-st .on").dataset.v,date:$("#d-date").value||cur.date,time:$("#d-time").value,memo:$("#d-memo").value});
     if(await guard(r))return; $("#dlg").close(); toast("保存しました"); load();
   }
+  if(e.target.id==="d-pdf"){qPdf(cur);return}
   if(e.target.id==="d-mail"){$("#dlg").close();openMail(cur);return}
   if(e.target.id==="d-del"){
     if(!confirm(cur.name+" さんの予約を削除します。元に戻せません。よろしいですか？"))return;
@@ -518,8 +624,10 @@ $("#add-f").addEventListener("submit",async e=>{
   if(await guard(r))return; if(view!=="all"){selDate=$("#a-date").value;ym=selDate.slice(0,7)} $("#dlg-add").close(); toast("登録しました"); load();
 });
 $("#csv").addEventListener("click",()=>{
-  const cols=[["ref","予約番号"],["status","状態"],["date","日付"],["time","時間"],["name","名前"],["place","受診方法"],["visit","区分"],["phone","電話"],["email","メール"],["dob","生年月日"],["lang","言語"],["jp","日本語"],["note","伝えたいこと"],["memo","院内メモ"],["createdAt","受付日時"]];
-  const val=(b,k)=>k==="status"?ST[b.status]:k==="place"?(b.place==="online"?"オンライン":"来院"):k==="visit"?(b.visit==="follow"?"再診":"初診"):k==="lang"?(LANG[b.lang]||""):k==="jp"?(JP[b.jp]||""):(b[k]??"");
+  const cols=[["ref","予約番号"],["status","状態"],["date","日付"],["time","時間"],["name","名前"],["place","受診方法"],["visit","区分"],["phone","電話"],["email","メール"],["dob","生年月日"],["lang","言語"],["jp","日本語"],["note","伝えたいこと"],["q.kana","読み"],["q.address","住所"],["q.chat","アプリID"],["q.height","身長cm"],["q.weight","体重kg"],["q.cond","持病"],["q.med","服用中の薬"],["q.allergy","アレルギー"],["q.glp1","GLP-1使用歴"],["q.glp1Blood","定期的な採血"],["q.glp1Issue","採血結果の問題"],["memo","院内メモ"],["createdAt","受付日時"]];
+  const QT={cond:"condText",med:"medText",allergy:"allergyText"};
+  const qv=(q,k)=>!q?"":QT[k]?qAr(q[k],q[QT[k]]):k.startsWith("glp1")?(q[k]?qYn(q[k]):""):(q[k]??"");
+  const val=(b,k)=>k.startsWith("q.")?qv(b.q,k.slice(2)):k==="status"?ST[b.status]:k==="place"?(b.place==="online"?"オンライン":"来院"):k==="visit"?(b.visit==="follow"?"再診":"初診"):k==="lang"?(LANG[b.lang]||""):k==="jp"?(JP[b.jp]||""):(b[k]??"");
   const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
   const rows=(view==="day"?all.filter(b=>b.date===selDate):view==="month"?all.filter(b=>b.date.slice(0,7)===ym):all.filter(matches)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   const csv="﻿"+[cols.map(c=>q(c[1])).join(",")].concat(rows.map(b=>cols.map(c=>q(val(b,c[0]))).join(","))).join("\r\n");

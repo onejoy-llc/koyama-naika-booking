@@ -200,6 +200,22 @@ details p{padding:0 18px 18px;font-size:14.5px;color:var(--bark)}
 .err{display:none;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--warn-bg);color:var(--warn);font-size:14px;font-weight:500}
 .err.on{display:block}
 
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qsub{font-size:13.5px;color:var(--muted);margin:-4px 0 16px}
+.yn{border:0;padding:0;margin:0 0 18px;min-width:0}
+.yn legend{font-size:13.5px;font-weight:600;margin-bottom:8px;padding:0;line-height:1.45}
+.yn.sub{padding-left:14px;border-left:3px solid var(--moss-2)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;border:1.5px solid var(--line);
+  background:var(--cream);font-weight:600;font-size:15px;padding:6px 10px;text-align:center}
+.seg input:checked+span{border-color:var(--leaf-deep);background:var(--leaf-deep);color:#fff}
+.seg input:focus-visible+span{outline:2.5px solid var(--leaf-deep);outline-offset:2px}
+.yn .more{margin:10px 0 0}.yn .more textarea{min-height:70px}
+.yn.bad legend{color:var(--warn)}.yn.bad .seg span{border-color:var(--warn)}
+.yn.bad .more textarea{border-color:var(--warn);background:var(--warn-bg)}
+
 .review{list-style:none;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .review li{display:flex;justify-content:space-between;gap:16px;padding:13px 16px;border-top:1px solid var(--line);font-size:14.5px}
 .review li:first-child{border-top:0}
@@ -361,7 +377,7 @@ footer a{color:var(--leaf-deep);font-weight:500}
       <h2 data-i="book_h"></h2>
       <p class="sub" data-i="book_sub"></p>
       <div class="book-card">
-        <ol class="steps" id="steps"><li data-i="s1"></li><li data-i="s2"></li><li data-i="s3"></li><li data-i="s4"></li></ol>
+        <ol class="steps" id="steps"><li data-i="s1"></li><li data-i="s2"></li><li data-i="s3"></li><li data-i="sq"></li><li data-i="s4"></li></ol>
 
         <div class="pane" data-pane="1">
           <p class="q" data-i="q_where"></p>
@@ -395,12 +411,45 @@ footer a{color:var(--leaf-deep);font-weight:500}
         </div>
 
         <div class="pane" data-pane="4">
+          <p class="q" data-i="q_h"></p>
+          <p class="qsub" data-i="q_sub"></p>
+          <div class="field"><label for="q-kana" data-i="q_kana"></label><input id="q-kana" maxlength="80"></div>
+          <div class="field" data-f="q-addr"><label for="q-addr" data-i="q_addr"></label><input id="q-addr" maxlength="200" autocomplete="street-address" data-ph="q_addr_ph"></div>
+          <div class="field"><label for="q-chat" data-i="q_chat"></label><input id="q-chat" maxlength="80"></div>
+          <div class="duo">
+            <div class="field" data-f="q-height"><label for="q-height" data-i="q_height"></label><input id="q-height" type="number" inputmode="decimal" min="100" max="250" step="0.1"></div>
+            <div class="field" data-f="q-weight"><label for="q-weight" data-i="q_weight"></label><input id="q-weight" type="number" inputmode="decimal" min="25" max="400" step="0.1"></div>
+          </div>
+          <fieldset class="yn" data-q="cond"><legend data-i="q_cond"></legend>
+            <div class="seg"><label><input type="radio" name="q-cond" value="no"><span data-i="none"></span></label><label><input type="radio" name="q-cond" value="yes"><span data-i="have"></span></label></div>
+            <div class="field more" hidden><label for="q-cond-t" data-i="q_cond_d"></label><textarea id="q-cond-t" maxlength="500"></textarea></div>
+          </fieldset>
+          <fieldset class="yn" data-q="med"><legend data-i="q_med"></legend>
+            <div class="seg"><label><input type="radio" name="q-med" value="no"><span data-i="none"></span></label><label><input type="radio" name="q-med" value="yes"><span data-i="have"></span></label></div>
+            <div class="field more" hidden><label for="q-med-t" data-i="q_med_d"></label><textarea id="q-med-t" maxlength="500"></textarea></div>
+          </fieldset>
+          <fieldset class="yn" data-q="alg"><legend data-i="q_alg"></legend>
+            <div class="seg"><label><input type="radio" name="q-alg" value="no"><span data-i="none"></span></label><label><input type="radio" name="q-alg" value="yes"><span data-i="have"></span></label></div>
+            <div class="field more" hidden><label for="q-alg-t" data-i="q_alg_d"></label><textarea id="q-alg-t" maxlength="500"></textarea></div>
+          </fieldset>
+          <fieldset class="yn" data-q="glp"><legend data-i="q_glp"></legend>
+            <div class="seg"><label><input type="radio" name="q-glp" value="no"><span data-i="no"></span></label><label><input type="radio" name="q-glp" value="yes"><span data-i="yes"></span></label></div>
+          </fieldset>
+          <fieldset class="yn sub" data-q="blood" hidden><legend data-i="q_blood"></legend>
+            <div class="seg"><label><input type="radio" name="q-blood" value="no"><span data-i="no"></span></label><label><input type="radio" name="q-blood" value="yes"><span data-i="yes"></span></label></div>
+          </fieldset>
+          <fieldset class="yn sub" data-q="issue" hidden><legend data-i="q_issue"></legend>
+            <div class="seg"><label><input type="radio" name="q-issue" value="no"><span data-i="no"></span></label><label><input type="radio" name="q-issue" value="yes"><span data-i="yes"></span></label></div>
+          </fieldset>
+        </div>
+
+        <div class="pane" data-pane="5">
           <p class="q" data-i="review_h"></p>
           <ul class="review" id="review"></ul>
           <p class="small" data-i="review_note"></p>
         </div>
 
-        <div class="pane" data-pane="5">
+        <div class="pane" data-pane="6">
           <div class="done">
             <div class="ok"></div>
             <h3 data-i="done_h"></h3>
@@ -617,6 +666,48 @@ ko:{fee_doc:"영문 서류 발급료",fee_doc_d:"영문 처방전·진단서 등
 vi:{fee_doc:"Phí cấp giấy tờ tiếng Anh",fee_doc_d:"Đơn thuốc, giấy chẩn đoán bằng tiếng Anh, v.v."},
 ja:{fee_doc:"英文書類作成料",fee_doc_d:"英文処方箋・診断書 など"}};
 for(const k in X2)Object.assign(T[k],X2[k]);
+const X3={
+en:{sq:"Questionnaire",book_sub:"Five short steps. No account needed.",step:"Step {n} of 5",cta_start_s:"Takes about 3 minutes",note_ph:"Questions or requests…",
+q_h:"Medical questionnaire",q_sub:"Please answer as far as you can, so the doctor can see you safely.",
+q_kana:"Name in katakana (optional)",q_addr:"Home address (where you live now)",q_addr_ph:"Country, city, street",q_chat:"Messaging app ID: KakaoTalk, LINE, WeChat, Zalo… (optional)",q_height:"Height (cm)",q_weight:"Weight (kg)",
+q_cond:"Do you have any ongoing medical conditions?",q_cond_d:"Which condition?",q_med:"Are you taking any medicines now?",q_med_d:"Medicine names",q_alg:"Do you have any allergies?",q_alg_d:"Allergic to what?",
+q_glp:"Have you used a GLP-1 medicine before (Mounjaro, Zepbound, etc.)?",q_blood:"Since using it, have you had regular blood tests in your home country?",q_issue:"Did the blood tests show any problems?",
+none:"None",have:"Yes",yes:"Yes",no:"No",
+r_addr:"Address",r_body:"Height / weight",r_cond:"Conditions",r_med:"Medicines",r_alg:"Allergies",r_glp:"GLP-1 use",r_blood:"Regular blood tests",r_issue:"Blood test problems",
+err_q:"Please answer the highlighted questions."},
+zh:{sq:"问诊表",book_sub:"只需五步，无需注册账号。",step:"第 {n} 步，共 5 步",cta_start_s:"约需3分钟",note_ph:"想咨询的问题、需求等…",
+q_h:"问诊表",q_sub:"为了让您安心就诊，请在了解的范围内填写。",
+q_kana:"姓名的片假名读音（选填）",q_addr:"住址（现居住地）",q_addr_ph:"国家、城市、街道",q_chat:"聊天软件账号：微信、LINE、KakaoTalk 等（选填）",q_height:"身高（cm）",q_weight:"体重（kg）",
+q_cond:"您有慢性病或正在治疗的疾病吗？",q_cond_d:"疾病名称",q_med:"您目前正在服用药物吗？",q_med_d:"药品名称",q_alg:"您有过敏史吗？",q_alg_d:"过敏原",
+q_glp:"您是否使用过 GLP-1 类药物（Mounjaro、Zepbound 等）？",q_blood:"使用后，您是否在本国定期接受抽血检查？",q_issue:"抽血检查结果是否有异常？",
+none:"没有",have:"有",yes:"是",no:"否",
+r_addr:"住址",r_body:"身高／体重",r_cond:"疾病",r_med:"用药",r_alg:"过敏",r_glp:"GLP-1 使用史",r_blood:"定期抽血检查",r_issue:"检查结果异常",
+err_q:"请回答标出的问题。"},
+ko:{sq:"문진표",book_sub:"5단계면 끝. 회원가입이 필요 없습니다.",step:"5단계 중 {n}단계",cta_start_s:"약 3분 소요",note_ph:"궁금한 점, 요청 사항 등…",
+q_h:"문진표",q_sub:"안심하고 진료받으실 수 있도록 아는 범위 내에서 작성해 주세요.",
+q_kana:"이름 읽는 법: 가타카나 (선택)",q_addr:"주소 (거주지)",q_addr_ph:"국가, 도시, 상세 주소",q_chat:"메신저 ID: 카카오톡, LINE 등 (선택)",q_height:"키 (cm)",q_weight:"체중 (kg)",
+q_cond:"지병이 있으신가요?",q_cond_d:"내용",q_med:"현재 복용 중인 약이 있으신가요?",q_med_d:"약 이름",q_alg:"알레르기가 있으신가요?",q_alg_d:"내용",
+q_glp:"GLP-1 제제(마운자로, 젭바운드 등)를 사용한 적이 있으신가요?",q_blood:"사용 후 본국에서 정기적으로 혈액검사를 받고 계신가요?",q_issue:"혈액검사에서 문제가 있었나요?",
+none:"없음",have:"있음",yes:"네",no:"아니요",
+r_addr:"주소",r_body:"키 / 체중",r_cond:"지병",r_med:"복용 중인 약",r_alg:"알레르기",r_glp:"GLP-1 사용 경험",r_blood:"정기 혈액검사",r_issue:"혈액검사 이상",
+err_q:"표시된 질문에 답해 주세요."},
+vi:{sq:"Phiếu hỏi bệnh",book_sub:"Chỉ 5 bước. Không cần tạo tài khoản.",step:"Bước {n} / 5",cta_start_s:"Mất khoảng 3 phút",note_ph:"Câu hỏi, yêu cầu…",
+q_h:"Phiếu hỏi bệnh",q_sub:"Vui lòng điền trong phạm vi bạn biết để bác sĩ khám cho bạn an toàn.",
+q_kana:"Tên viết bằng katakana (không bắt buộc)",q_addr:"Địa chỉ (nơi đang sống)",q_addr_ph:"Quốc gia, thành phố, địa chỉ",q_chat:"ID ứng dụng nhắn tin: Zalo, LINE, KakaoTalk… (không bắt buộc)",q_height:"Chiều cao (cm)",q_weight:"Cân nặng (kg)",
+q_cond:"Bạn có bệnh mãn tính nào không?",q_cond_d:"Bệnh gì?",q_med:"Bạn có đang dùng thuốc nào không?",q_med_d:"Tên thuốc",q_alg:"Bạn có bị dị ứng không?",q_alg_d:"Dị ứng với gì?",
+q_glp:"Bạn đã từng dùng thuốc GLP-1 (Mounjaro, Zepbound, v.v.) chưa?",q_blood:"Sau khi dùng, bạn có xét nghiệm máu định kỳ tại nước mình không?",q_issue:"Kết quả xét nghiệm máu có vấn đề gì không?",
+none:"Không",have:"Có",yes:"Có",no:"Không",
+r_addr:"Địa chỉ",r_body:"Chiều cao / cân nặng",r_cond:"Bệnh mãn tính",r_med:"Thuốc đang dùng",r_alg:"Dị ứng",r_glp:"Đã dùng GLP-1",r_blood:"Xét nghiệm máu định kỳ",r_issue:"Bất thường khi xét nghiệm",
+err_q:"Vui lòng trả lời các câu hỏi được đánh dấu."},
+ja:{sq:"問診票",book_sub:"5ステップで完了。会員登録は不要です。",step:"ステップ {n} / 5",cta_start_s:"約3分で完了",note_ph:"ご質問・ご要望など",
+q_h:"問診票",q_sub:"安心して診察を受けていただけるよう、分かる範囲でご記入ください。",
+q_kana:"お名前の読み（カタカナ・任意）",q_addr:"ご住所（居住地）",q_addr_ph:"国・都市・住所",q_chat:"連絡用アプリのID（KakaoTalk・LINE など／任意）",q_height:"身長（cm）",q_weight:"体重（kg）",
+q_cond:"持病はありますか？",q_cond_d:"内容",q_med:"現在服用中のお薬はありますか？",q_med_d:"薬名",q_alg:"アレルギーはありますか？",q_alg_d:"内容",
+q_glp:"GLP-1製剤（マンジャロ・ゼップバウンド等）の使用歴はありますか？",q_blood:"使用後、自国内で定期的に採血を受けていますか？",q_issue:"採血の結果に問題はありますか？",
+none:"なし",have:"あり",yes:"はい",no:"いいえ",
+r_addr:"住所",r_body:"身長／体重",r_cond:"持病",r_med:"服用中の薬",r_alg:"アレルギー",r_glp:"GLP-1製剤の使用歴",r_blood:"定期的な採血",r_issue:"採血結果の問題",
+err_q:"色のついた質問にお答えください。"}};
+for(const k in X3)Object.assign(T[k],X3[k]);
 let AV={closed:[],full:{}};
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const LOCALE={en:"en-US",zh:"zh-CN",ko:"ko-KR",vi:"vi-VN",ja:"ja-JP"};
@@ -665,21 +756,36 @@ function whenText(){
   if(!st.date||!st.time)return"";
   return new Intl.DateTimeFormat(LOCALE[lang],{weekday:"short",month:"short",day:"numeric"}).format(st.date)+" · "+st.time;
 }
+const qr=n=>{const e=$(`input[name="q-${n}"]:checked`);return e?e.value:""};
+const qt=id=>$("#q-"+id).value.trim();
+function getQ(){
+  const c=qr("cond"),m=qr("med"),a=qr("alg"),g=qr("glp"),bl=g==="yes"?qr("blood"):"";
+  return{kana:qt("kana"),address:qt("addr"),chat:qt("chat"),height:qt("height"),weight:qt("weight"),
+    cond:c,condText:c==="yes"?qt("cond-t"):"",med:m,medText:m==="yes"?qt("med-t"):"",allergy:a,allergyText:a==="yes"?qt("alg-t"):"",
+    glp1:g,glp1Blood:bl,glp1Issue:bl==="yes"?qr("issue"):""};
+}
+function syncQ(){
+  ["cond","med","alg"].forEach(n=>{$(`.yn[data-q="${n}"] .more`).hidden=qr(n)!=="yes"});
+  const g=qr("glp")==="yes";$('.yn[data-q="blood"]').hidden=!g;$('.yn[data-q="issue"]').hidden=!(g&&qr("blood")==="yes");
+}
 function renderReview(){
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const rows=[["r_place",st.place?t(st.place==="clinic"?"in_clinic":"online"):""],["r_visit",st.visit?t(st.visit==="first"?"first":"follow"):""],
     ["r_when",whenText()],["r_name",$("#f-name").value.trim()],["r_contact",[$("#f-phone").value.trim(),$("#f-email").value.trim()].filter(Boolean).join("\n")]];
+  const q=getQ(), y3=(v,tx)=>v==="yes"?(tx||t("have")):v==="no"?t("none"):"";
+  rows.push(["r_addr",q.address],["r_body",q.height&&q.weight?q.height+" cm / "+q.weight+" kg":""],["r_cond",y3(q.cond,q.condText)],["r_med",y3(q.med,q.medText)],["r_alg",y3(q.allergy,q.allergyText)],["r_glp",q.glp1?t(q.glp1):""]);
+  if(q.glp1==="yes"){rows.push(["r_blood",q.glp1Blood?t(q.glp1Blood):""]);if(q.glp1Blood==="yes")rows.push(["r_issue",q.glp1Issue?t(q.glp1Issue):""])}
   const h=rows.map(r=>`<li><span>${t(r[0])}</span><b>${esc(r[1]).replace(/\n/g,"<br>")}</b></li>`).join("");
   $("#review").innerHTML=h; $("#review2").innerHTML=h;
 }
 function renderBar(){
   const s=st.step, L=$("#cta-l"), S=$("#cta-s");
   $$(".pane").forEach(p=>p.classList.toggle("on",+p.dataset.pane===(s===0?1:s)));
-  $$("#steps li").forEach((li,i)=>{li.classList.toggle("on",i+1===Math.max(1,s)&&s<5);li.classList.toggle("done",i+1<s)});
-  $("#back").classList.toggle("on",s>=2&&s<=4);
+  $$("#steps li").forEach((li,i)=>{li.classList.toggle("on",i+1===Math.max(1,s)&&s<6);li.classList.toggle("done",i+1<s)});
+  $("#back").classList.toggle("on",s>=2&&s<=5);
   if(s===0){L.textContent=t("cta_start");S.textContent=t("cta_start_s")}
-  else if(s<=3){L.textContent=t("cta_next");S.textContent=t("step").replace("{n}",s)+(s>=2&&whenText()?" · "+whenText():"")}
-  else if(s===4){L.textContent=t("cta_confirm");S.textContent=whenText()}
+  else if(s<=4){L.textContent=t("cta_next");S.textContent=t("step").replace("{n}",s)+(s>=2&&whenText()?" · "+whenText():"")}
+  else if(s===5){L.textContent=t("cta_confirm");S.textContent=whenText()}
   else{L.textContent=t("cta_again");S.textContent=""}
   S.style.display=S.textContent?"":"none";
 }
@@ -698,29 +804,41 @@ function validate(){
     const ag=$("#f-agree").checked;$("#agree-wrap").classList.toggle("bad",!ag);
     return ag?"":"err_agree";
   }
+  if(st.step===4){
+    let bad=false;const q=getQ(),mark=(sel,ok)=>{$(sel).classList.toggle("bad",!ok);if(!ok)bad=true};
+    const h=parseFloat(q.height),w=parseFloat(q.weight);
+    mark('.field[data-f="q-addr"]',q.address.length>1);
+    mark('.field[data-f="q-height"]',h>=100&&h<=250);
+    mark('.field[data-f="q-weight"]',w>=25&&w<=400);
+    [["cond",q.cond,q.condText],["med",q.med,q.medText],["alg",q.allergy,q.allergyText]].forEach(([n,v,tx])=>mark(`.yn[data-q="${n}"]`,v==="no"||(v==="yes"&&tx.length>0)));
+    mark('.yn[data-q="glp"]',!!q.glp1);
+    mark('.yn[data-q="blood"]',q.glp1!=="yes"||!!q.glp1Blood);
+    mark('.yn[data-q="issue"]',q.glp1Blood!=="yes"||!!q.glp1Issue);
+    return bad?"err_q":"";
+  }
   return"";
 }
 $("#cta").addEventListener("click",()=>{
   if(st.step===0){st.step=1;renderBar();toBook();return}
-  if(st.step===5){Object.assign(st,{step:1,place:"",visit:"",date:null,time:""});$$("#book input[type=radio]").forEach(r=>r.checked=false);
-    ["name","dob","phone","email","note"].forEach(k=>$("#f-"+k).value="");$("#f-agree").checked=false;renderDays();renderSlots();renderBar();toBook();return}
+  if(st.step===6){Object.assign(st,{step:1,place:"",visit:"",date:null,time:""});$$("#book input[type=radio]").forEach(r=>r.checked=false);
+    ["name","dob","phone","email","note"].forEach(k=>$("#f-"+k).value="");["kana","addr","chat","height","weight","cond-t","med-t","alg-t"].forEach(k=>$("#q-"+k).value="");$("#f-agree").checked=false;syncQ();renderDays();renderSlots();renderBar();toBook();return}
   const r=$("#book").getBoundingClientRect();
   if(r.top>innerHeight*0.6||r.bottom<120){toBook();return}
-  if(st.step===4){submit();return}
+  if(st.step===5){submit();return}
   const e=validate(); if(e){showErr(e);return}
   showErr(""); st.step++; renderReview(); renderBar(); toBook();
 });
 async function submit(){
   const c=$("#cta"); if(c.disabled)return; c.disabled=true; $("#cta-l").textContent=t("sending");
   const v=k=>$("#f-"+k).value.trim();
-  const r=await KC.createBooking({place:st.place,visit:st.visit,date:iso(st.date),time:st.time,name:v("name"),dob:v("dob"),phone:v("phone"),email:v("email"),jp:$("#f-jp").value,note:v("note"),lang});
+  const r=await KC.createBooking({place:st.place,visit:st.visit,date:iso(st.date),time:st.time,name:v("name"),dob:v("dob"),phone:v("phone"),email:v("email"),jp:$("#f-jp").value,note:v("note"),lang,q:getQ()});
   c.disabled=false;
   if(r.error){
     if(r.error==="full"){AV=await KC.availability();st.time="";st.step=2;renderDays();renderSlots()}
     renderBar();showErr(r.error==="full"?"err_full":"err_send");return;
   }
   $("#demo").hidden=r.mode==="server"; $("#ref").textContent=r.booking.ref;
-  showErr(""); st.step=5; renderReview(); renderBar(); toBook();
+  showErr(""); st.step=6; renderReview(); renderBar(); toBook();
   KC.availability().then(a=>{AV=a;renderDays()});
 }
 $("#back").addEventListener("click",()=>{if(st.step>1){showErr("");st.step--;renderBar();toBook()}});
@@ -728,10 +846,11 @@ $("#book").addEventListener("change",e=>{
   if(e.target.name==="place")st.place=e.target.value;
   if(e.target.name==="visit")st.visit=e.target.value;
   if(st.step===0)st.step=1;
-  showErr("");renderBar();
+  syncQ();showErr("");renderBar();
 });
 $("#days").addEventListener("click",e=>{const b=e.target.closest(".day");if(!b||b.disabled)return;st.date=new Date(+b.dataset.k);st.time="";showErr("");renderDays();renderSlots();renderBar()});
 $("#slots").addEventListener("click",e=>{const b=e.target.closest(".slot");if(!b||b.disabled)return;st.time=b.dataset.t;showErr("");renderSlots();renderBar()});
+$('.pane[data-pane="4"]').addEventListener("input",e=>{const f=e.target.closest(".yn,.field[data-f]");if(f)f.classList.remove("bad")});
 $("#lang").addEventListener("change",e=>{lang=e.target.value;try{localStorage.setItem("kc_lang",lang)}catch(_){}applyLang()});
 lang=pickLang(); applyLang();
 KC.availability().then(a=>{AV=a;renderDays();renderSlots()});
