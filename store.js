@@ -2,7 +2,7 @@
 // 無い場所（GitHub Pages など）では、このブラウザの中だけに保存する「デモ表示」になる。
 const KC = (() => {
   const LS_B = "kc_bookings", LS_S = "kc_settings";
-  let mode = null, payOn = false;
+  let mode = null;
   const ls = {
     get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -13,7 +13,7 @@ const KC = (() => {
 
   async function detect() {
     if (mode) return mode;
-    try { const r = await fetch("api/ping", { cache: "no-store" }); const j = r.ok ? await r.json() : {}; mode = j.ok ? "server" : "demo"; payOn = !!j.pay; }
+    try { const r = await fetch("api/ping", { cache: "no-store" }); mode = r.ok && (await r.json()).ok ? "server" : "demo"; }
     catch (e) { mode = "demo"; }
     return mode;
   }
@@ -47,14 +47,12 @@ const KC = (() => {
       const s = defS(); return { closed: s.closed, full: fullMap(ls.get(LS_B, []), s.capacity) };
     },
     async createBooking(b) {
-      if (await detect() === "server") { const r = await api("POST", "api/bookings", b); return r.error ? r : { mode: "server", booking: r.booking, payUrl: r.payUrl || "" }; }
+      if (await detect() === "server") { const r = await api("POST", "api/bookings", b); return r.error ? r : { mode: "server", booking: r.booking }; }
       const s = defS(), list = ls.get(LS_B, []);
       if ((fullMap(list, s.capacity)[b.date] || []).includes(b.time)) return { error: "full" };
-      const rec = demoRecord(Object.assign({}, b, { pay: { status: "demo", amount: b.med ? b.med.amount : 0 } }), "web"); list.push(rec); ls.set(LS_B, list);
+      const rec = demoRecord(b, "web"); list.push(rec); ls.set(LS_B, list);
       return { mode: "demo", booking: rec };
     },
-    async payEnabled() { await detect(); return payOn; },
-    async confirmPayment(token) { return api("POST", "api/bookings/confirm", { token }); },
     // ---- 管理画面用 ----
     async authed() { return await detect() === "demo" || !!tok(); },
     async login(pw) {
@@ -89,14 +87,6 @@ const KC = (() => {
     async saveMailConfig(c) { return api("PUT", "api/admin/mailconfig", c, true); },
     async testMail(to) { return api("POST", "api/admin/mailtest", { to }, true); },
     async sendMail(id, m) { return api("POST", "api/admin/bookings/" + id + "/mail", m, true); },
-    // ---- Square決済 ----
-    async payStatus() {
-      if (await detect() === "server") { const r = await api("GET", "api/admin/payconfig", null, true); return r.error ? { configured: false } : r; }
-      return { configured: false, demo: true };
-    },
-    async savePayConfig(c) { return api("PUT", "api/admin/payconfig", c, true); },
-    async testPay() { return api("POST", "api/admin/paytest", {}, true); },
-    async refund(id) { return api("POST", "api/admin/bookings/" + id + "/refund", {}, true); },
     async getSettings() {
       if (await detect() === "server") return api("GET", "api/admin/settings", null, true);
       return { settings: defS() };

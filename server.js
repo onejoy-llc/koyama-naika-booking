@@ -65,69 +65,6 @@ function cleanQ(q) {
   return o;
 }
 const qComplete = q => !!(q && q.address && q.height && q.weight && q.cond && q.med && q.allergy && q.glp1);
-// ---- Square オンライン決済（ゼップバウンドの事前決済）----
-const PRICE = { "2.5": 4720, "5": 7460, "7.5": 9350, "10": 10600, "12.5": 11900, "15": 12900 }; // 1本あたり（円）
-const HOLD_MS = 30 * 60 * 1000; // 支払い待ちのまま枠を押さえておく時間
-function cleanMed(b) { // 初診は2.5mg固定、再診は選んだ用量。金額はサーバー側で計算する
-  const m = b.med || {}, dose = b.visit === "follow" ? String(m.dose) : "2.5", qty = parseInt(m.qty, 10);
-  if (!Object.prototype.hasOwnProperty.call(PRICE, dose) || !(qty >= 1 && qty <= 4)) return null;
-  return { dose, qty, amount: PRICE[dose] * qty };
-}
-const sqConf = () => Object.assign({ env: "sandbox", accessToken: "", locationId: "", locationName: "", currency: "JPY" }, conf.square || {});
-const payReady = () => { const c = sqConf(); return !!(c.accessToken && c.locationId); };
-const payPublic = () => { const c = sqConf(); return { configured: payReady(), env: c.env, locationId: c.locationId, locationName: c.locationName, currency: c.currency, hasToken: !!c.accessToken }; };
-// 動作確認用：このパソコン内の模擬サーバーにだけ向け先を変えられる
-const SQ_TEST = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(process.env.SQUARE_API_BASE || "") ? process.env.SQUARE_API_BASE : "";
-async function sq(method, p, data) {
-  const c = sqConf(), base = SQ_TEST || (c.env === "production" ? "https://connect.squareup.com" : "https://connect.squareupsandbox.com");
-  let r, j = {};
-  try {
-    r = await fetch(base + p, { method, headers: { Authorization: "Bearer " + c.accessToken, "Square-Version": "2026-12-16", "Content-Type": "application/json" }, body: data ? JSON.stringify(data) : undefined, signal: AbortSignal.timeout(20000) });
-    j = await r.json().catch(() => ({}));
-  } catch (e) { throw new Error("Squareに接続できません"); }
-  if (!r.ok) { const er = (j.errors && j.errors[0]) || {}; throw new Error((er.code || "HTTP " + r.status) + (er.detail ? "：" + er.detail : "")); }
-  return j;
-}
-function siteUrl(req) { // 決済後に戻ってくる先
-  if (conf.siteUrl) return String(conf.siteUrl).replace(/\/+$/, "");
-  const host = req.headers.host || "localhost:" + PORT, local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
-  return (req.headers["x-forwarded-proto"] === "https" || !local ? "https" : "http") + "://" + host;
-}
-function patchRec(id, fn) {
-  const list = getBookings(), r = list.find(x => x.id === id);
-  if (!r) return null;
-  fn(r); r.updatedAt = new Date().toISOString(); writeJson(F_BOOK, list);
-  return r;
-}
-async function checkPaid(rec) { // Squareに問い合わせて、本当に支払い済みかを確かめる（支払い済みなら決済IDを返す）
-  const o = (await sq("GET", "/v2/orders/" + encodeURIComponent(rec.pay.orderId))).order || {};
-  for (const t of o.tenders || []) {
-    const pay = (await sq("GET", "/v2/payments/" + encodeURIComponent(t.payment_id || t.id))).payment || {};
-    if (pay.status === "COMPLETED" && pay.amount_money && Number(pay.amount_money.amount) >= rec.pay.amount) return pay.id;
-  }
-  return "";
-}
-const markPaid = (id, paymentId) => patchRec(id, r => {
-  r.pay.status = "paid"; r.pay.paymentId = paymentId; r.pay.paidAt = new Date().toISOString();
-  if (r.status === "pending" || r.pay.expired) r.status = "new";
-});
-let sweeping = false;
-async function sweep() { // 支払い待ちの予約を見回る：支払われていれば受付に、30分たっても未払いなら取り消して枠を空ける
-  if (sweeping || !payReady()) return; sweeping = true;
-  try {
-    for (const r of getBookings().filter(x => x.status === "pending" && x.pay && x.pay.status === "pending")) {
-      let pid = ""; try { pid = await checkPaid(r); } catch (e) { continue; }
-      if (pid) { markPaid(r.id, pid); continue; }
-      if (Date.now() - new Date(r.createdAt) < HOLD_MS) continue;
-      try { await sq("DELETE", "/v2/online-checkout/payment-links/" + encodeURIComponent(r.pay.linkId)); } catch (e) {}
-      try { pid = await checkPaid(r); } catch (e) {} // 取り消しとほぼ同時に支払われた場合に備えて、もう一度確かめる
-      if (pid) { markPaid(r.id, pid); continue; }
-      patchRec(r.id, x => { x.status = "cancelled"; x.pay.status = "expired"; x.pay.expired = true; });
-    }
-  } finally { sweeping = false; }
-}
-setInterval(() => sweep().catch(() => {}), 60000);
-
 function newRecord(b, source) {
   return {
     id: crypto.randomBytes(8).toString("hex"),
@@ -137,7 +74,7 @@ function newRecord(b, source) {
     date: b.date, time: b.time,
     name: str(b.name, 80), dob: isDate(b.dob) ? b.dob : "", phone: str(b.phone, 30), email: str(b.email, 120),
     jp: ["jp0", "jp1", "jp2"].includes(b.jp) ? b.jp : "", lang: ["en", "zh", "ko", "vi", "ja"].includes(b.lang) ? b.lang : "",
-    note: str(b.note, 1000), memo: str(b.memo, 1000), q: cleanQ(b.q), med: cleanMed(b)
+    note: str(b.note, 1000), memo: str(b.memo, 1000), q: cleanQ(b.q)
   };
 }
 
@@ -229,7 +166,7 @@ function authed(req) {
 
 async function api(req, res, p) {
   const m = req.method;
-  if (p === "/api/ping") return send(res, 200, { ok: true, pay: payReady() });
+  if (p === "/api/ping") return send(res, 200, { ok: true });
 
   if (p === "/api/availability" && m === "GET") {
     const s = getSettings();
@@ -246,47 +183,8 @@ async function api(req, res, p) {
     const list = getBookings();
     if ((fullMap(list, s.capacity)[b.date] || []).includes(b.time)) return send(res, 409, { error: "full" });
     const rec = newRecord(b, "web");
-    if (!rec.med) return send(res, 400, { error: "invalid" });
-    if (!payReady()) { // Square未設定の間は、これまでどおり決済なしで受け付ける
-      rec.pay = { status: "none", amount: rec.med.amount };
-      list.push(rec); writeJson(F_BOOK, list);
-      return send(res, 200, { booking: { ref: rec.ref, date: rec.date, time: rec.time } });
-    }
-    // 予約を「支払い待ち」で仮登録し、Squareの決済ページを作る
-    const c = sqConf(), token = crypto.randomBytes(16).toString("hex");
-    let link;
-    try {
-      link = (await sq("POST", "/v2/online-checkout/payment-links", {
-        idempotency_key: rec.id,
-        quick_pay: { name: "Zepbound " + rec.med.dose + "mg x " + rec.med.qty + " (" + rec.ref + ")", price_money: { amount: rec.med.amount, currency: c.currency }, location_id: c.locationId },
-        checkout_options: { redirect_url: siteUrl(req) + "/?paid=" + token },
-        pre_populated_data: { buyer_email: rec.email },
-        payment_note: "Booking " + rec.ref + " / " + rec.date + " " + rec.time
-      })).payment_link;
-      if (!link || !link.order_id || !(link.url || link.long_url)) throw new Error("決済ページを作れませんでした");
-    } catch (e) { console.error("  Square: " + e.message); return send(res, 502, { error: "pay" }); }
-    rec.status = "pending";
-    rec.pay = { status: "pending", amount: rec.med.amount, currency: c.currency, env: c.env, token, linkId: link.id, orderId: link.order_id, url: link.url || link.long_url };
-    const now = getBookings(); // 決済ページを作っている間に同じ枠が埋まっていないか、もう一度確かめる
-    if ((fullMap(now, s.capacity)[b.date] || []).includes(b.time)) {
-      sq("DELETE", "/v2/online-checkout/payment-links/" + encodeURIComponent(link.id)).catch(() => {});
-      return send(res, 409, { error: "full" });
-    }
-    now.push(rec); writeJson(F_BOOK, now);
-    return send(res, 200, { booking: { ref: rec.ref, date: rec.date, time: rec.time }, payUrl: rec.pay.url });
-  }
-
-  if (p === "/api/bookings/confirm" && m === "POST") { // 決済ページから戻ってきたとき：支払いを確かめて予約を受け付ける
-    const b = await body(req), tk = str(b.token, 64);
-    let r = /^[0-9a-f]{32}$/.test(tk) ? getBookings().find(x => x.pay && x.pay.token === tk) : null;
-    if (!r) return send(res, 404, { error: "notfound" });
-    if (r.pay.status === "pending" || r.pay.status === "expired") {
-      let pid = ""; try { pid = await checkPaid(r); } catch (e) { if (r.pay.status === "pending") return send(res, 502, { error: "pay" }); }
-      if (pid) r = markPaid(r.id, pid);
-    }
-    if (r.pay.status === "paid") return send(res, 200, { state: "paid", booking: { ref: r.ref, date: r.date, time: r.time, place: r.place, visit: r.visit, name: r.name, med: r.med, amount: r.pay.amount } });
-    if (r.pay.status === "pending") return send(res, 200, { state: "unpaid", payUrl: r.pay.url });
-    return send(res, 200, { state: "expired" });
+    list.push(rec); writeJson(F_BOOK, list);
+    return send(res, 200, { booking: { ref: rec.ref, date: rec.date, time: rec.time } });
   }
 
   if (p === "/api/login" && m === "POST") {
@@ -307,40 +205,6 @@ async function api(req, res, p) {
       const list = getBookings(), rec = newRecord(b, "staff");
       list.push(rec); writeJson(F_BOOK, list);
       return send(res, 200, { booking: rec });
-    }
-    if (p === "/api/admin/payconfig" && m === "GET") return send(res, 200, payPublic());
-    if (p === "/api/admin/payconfig" && m === "PUT") {
-      const b = await body(req), old = sqConf(), tok = b.accessToken ? String(b.accessToken).trim().slice(0, 300) : old.accessToken, loc = str(b.locationId, 80);
-      const same = tok === old.accessToken && loc === old.locationId && (b.env === "production") === (old.env === "production");
-      conf.square = { env: b.env === "production" ? "production" : "sandbox", accessToken: tok, locationId: loc, locationName: same ? old.locationName : "", currency: same ? old.currency : "JPY" };
-      writeJson(F_CONF, conf);
-      return send(res, 200, payPublic());
-    }
-    if (p === "/api/admin/paytest" && m === "POST") { // 接続テスト：店舗（ロケーション）を確かめ、未入力なら自動で選ぶ
-      const c = sqConf();
-      if (!c.accessToken) return send(res, 400, { error: "noconfig" });
-      let loc;
-      try {
-        if (c.locationId) loc = (await sq("GET", "/v2/locations/" + encodeURIComponent(c.locationId))).location;
-        else loc = ((await sq("GET", "/v2/locations")).locations || []).find(x => x.status === "ACTIVE");
-        if (!loc) throw new Error("利用できる店舗（ロケーション）が見つかりません");
-      } catch (e) { return send(res, 502, { error: "pay", detail: e.message }); }
-      conf.square = Object.assign(c, { locationId: loc.id, locationName: loc.name || "", currency: loc.currency || "JPY" });
-      writeJson(F_CONF, conf);
-      return send(res, 200, payPublic());
-    }
-    const mr = p.match(/^\/api\/admin\/bookings\/([0-9a-f]+)\/refund$/);
-    if (mr && m === "POST") { // 事前決済分を全額返金し、予約をキャンセルにする
-      const r = getBookings().find(x => x.id === mr[1]);
-      if (!r) return send(res, 404, { error: "notfound" });
-      if (!r.pay || r.pay.status !== "paid" || !r.pay.paymentId) return send(res, 400, { error: "invalid" });
-      let rf;
-      try {
-        rf = (await sq("POST", "/v2/refunds", { idempotency_key: "rf-" + r.id, payment_id: r.pay.paymentId, amount_money: { amount: r.pay.amount, currency: r.pay.currency || "JPY" }, reason: "Booking cancelled " + r.ref })).refund || {};
-        if (["REJECTED", "FAILED"].includes(rf.status)) throw new Error("返金が受け付けられませんでした（" + rf.status + "）");
-      } catch (e) { return send(res, 502, { error: "pay", detail: e.message }); }
-      const nr = patchRec(r.id, x => { x.pay.status = "refunded"; x.pay.refundId = rf.id || ""; x.pay.refundedAt = new Date().toISOString(); x.status = "cancelled"; });
-      return send(res, 200, { booking: nr });
     }
     if (p === "/api/admin/mailconfig" && m === "GET") return send(res, 200, mailPublic());
     if (p === "/api/admin/mailconfig" && m === "PUT") {
