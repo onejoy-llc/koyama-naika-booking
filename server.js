@@ -46,7 +46,7 @@ function fullMap(list, cap) {
   for (const k in c) if (c[k] >= cap) { const [d, t] = k.split(" "); (full[d] = full[d] || []).push(t); }
   return full;
 }
-const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+const dayStr = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
 const str = (v, n) => String(v == null ? "" : v).trim().slice(0, n);
 // 問診票（予約サイトで患者さんが入力）
 const yn = v => (v === "yes" || v === "no" ? v : "");
@@ -179,7 +179,7 @@ async function api(req, res, p) {
     if (!qComplete(cleanQ(b.q))) return send(res, 400, { error: "invalid" });
     const age = (Date.now() - new Date(b.dob + "T00:00:00")) / (365.2425 * 864e5);
     if (age < 20) return send(res, 400, { error: "age" });
-    if (b.date <= todayStr() || s.closed.includes(b.date) || !slotsFor(b.date).includes(b.time)) return send(res, 409, { error: "full" });
+    if (b.date < dayStr(3) || s.closed.includes(b.date) || !slotsFor(b.date).includes(b.time)) return send(res, 409, { error: "full" });
     const list = getBookings();
     if ((fullMap(list, s.capacity)[b.date] || []).includes(b.time)) return send(res, 409, { error: "full" });
     const rec = newRecord(b, "web");
