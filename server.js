@@ -64,7 +64,7 @@ function cleanQ(q) {
   if (o.glp1 !== "yes") o.glp1Blood = ""; if (o.glp1Blood !== "yes") o.glp1Issue = "";
   return o;
 }
-const qComplete = q => !!(q && q.address && q.height && q.weight && q.cond && q.med && q.allergy && q.glp1);
+const qComplete = q => !!(q && q.kana && q.address && q.height && q.weight && q.cond && q.med && q.allergy && q.glp1);
 function newRecord(b, source) {
   return {
     id: crypto.randomBytes(8).toString("hex"),

@@ -201,6 +201,9 @@ details p{padding:0 18px 18px;font-size:14.5px;color:var(--bark)}
 .err.on{display:block}
 
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.trio{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px}
+.fhint{font-size:12.5px;color:var(--muted);margin:6px 2px 0;line-height:1.5}
+.notice.bring{margin:0 0 18px;font-weight:600;text-align:left}
 .qsub{font-size:13.5px;color:var(--muted);margin:-4px 0 16px}
 .yn{border:0;padding:0;margin:0 0 18px;min-width:0}
 .yn legend{font-size:13.5px;font-weight:600;margin-bottom:8px;padding:0;line-height:1.45}
@@ -400,8 +403,6 @@ footer a{color:var(--leaf-deep);font-weight:500}
         </div>
 
         <div class="pane" data-pane="3">
-          <div class="field" data-f="name"><label for="f-name" data-i="name"></label><input id="f-name" autocomplete="name"></div>
-          <div class="field" data-f="dob"><label for="f-dob" data-i="dob"></label><input id="f-dob" type="date" autocomplete="bday"></div>
           <div class="field" data-f="phone"><label for="f-phone" data-i="phone"></label><input id="f-phone" type="tel" inputmode="tel" autocomplete="tel"></div>
           <div class="field" data-f="email"><label for="f-email" data-i="email"></label><input id="f-email" type="email" inputmode="email" autocomplete="email"></div>
           <div class="field"><label for="f-jp" data-i="jp"></label>
@@ -413,7 +414,11 @@ footer a{color:var(--leaf-deep);font-weight:500}
         <div class="pane" data-pane="4">
           <p class="q" data-i="q_h"></p>
           <p class="qsub" data-i="q_sub"></p>
-          <div class="field"><label for="q-kana" data-i="q_kana"></label><input id="q-kana" maxlength="80"></div>
+          <p class="notice bring" data-i="q_notice"></p>
+          <div class="field" data-f="name"><label for="f-name" data-i="name"></label><input id="f-name" autocomplete="name"></div>
+          <div class="field" data-f="q-kana"><label for="q-kana" data-i="q_kana"></label><input id="q-kana" maxlength="80" placeholder="キム ミンジ"><p class="fhint" data-i="q_kana_hint"></p></div>
+          <div class="field" data-f="dob"><label for="dob-y" data-i="dob"></label><input type="hidden" id="f-dob">
+            <div class="trio"><select id="dob-y" autocomplete="bday-year" data-al="dob_y"><option value="" data-i="dob_y"></option></select><select id="dob-m" autocomplete="bday-month" data-al="dob_m"><option value="" data-i="dob_m"></option></select><select id="dob-d" autocomplete="bday-day" data-al="dob_d"><option value="" data-i="dob_d"></option></select></div></div>
           <div class="field" data-f="q-addr"><label for="q-addr" data-i="q_addr"></label><input id="q-addr" maxlength="200" autocomplete="street-address" data-ph="q_addr_ph"></div>
           <div class="field"><label for="q-chat" data-i="q_chat"></label><input id="q-chat" maxlength="80"></div>
           <div class="duo">
@@ -455,6 +460,7 @@ footer a{color:var(--leaf-deep);font-weight:500}
             <h3 data-i="done_h"></h3>
             <p data-i="done_p"></p>
             <p class="refno"><span data-i="ref_l"></span><b id="ref"></b></p>
+            <p class="notice bring" data-i="q_notice"></p>
             <p class="demo" id="demo" data-i="demo"></p>
             <p class="pv" hidden><a class="btn-o" href="admin.html">管理画面でこの予約を見る（プレビュー用）</a></p>
             <ul class="review" id="review2" style="text-align:left"></ul>
@@ -669,7 +675,7 @@ for(const k in X2)Object.assign(T[k],X2[k]);
 const X3={
 en:{sq:"Questionnaire",book_sub:"Five short steps. No account needed.",step:"Step {n} of 5",cta_start_s:"Takes about 3 minutes",note_ph:"Questions or requests…",
 q_h:"Medical questionnaire",q_sub:"Please answer as far as you can, so the doctor can see you safely.",
-q_kana:"Name in katakana (optional)",q_addr:"Home address (where you live now)",q_addr_ph:"Country, city, street",q_chat:"Messaging app ID: KakaoTalk, LINE, WeChat, Zalo… (optional)",q_height:"Height (cm)",q_weight:"Weight (kg)",
+q_kana:"Your name in katakana (how it is read)",q_kana_hint:"If you cannot type katakana, write how your name is pronounced in Latin letters.",dob_y:"Year",dob_m:"Month",dob_d:"Day",r_kana:"Katakana",q_notice:"On the day, please bring your ID and wear a mask when you come.",q_addr:"Home address (where you live now)",q_addr_ph:"Country, city, street",q_chat:"Messaging app ID: KakaoTalk, LINE, WeChat, Zalo… (optional)",q_height:"Height (cm)",q_weight:"Weight (kg)",
 q_cond:"Do you have any ongoing medical conditions?",q_cond_d:"Which condition?",q_med:"Are you taking any medicines now?",q_med_d:"Medicine names",q_alg:"Do you have any allergies?",q_alg_d:"Allergic to what?",
 q_glp:"Have you used a GLP-1 medicine before (Mounjaro, Zepbound, etc.)?",q_blood:"Since using it, have you had regular blood tests in your home country?",q_issue:"Did the blood tests show any problems?",
 none:"None",have:"Yes",yes:"Yes",no:"No",
@@ -677,7 +683,7 @@ r_addr:"Address",r_body:"Height / weight",r_cond:"Conditions",r_med:"Medicines",
 err_q:"Please answer the highlighted questions."},
 zh:{sq:"问诊表",book_sub:"只需五步，无需注册账号。",step:"第 {n} 步，共 5 步",cta_start_s:"约需3分钟",note_ph:"想咨询的问题、需求等…",
 q_h:"问诊表",q_sub:"为了让您安心就诊，请在了解的范围内填写。",
-q_kana:"姓名的片假名读音（选填）",q_addr:"住址（现居住地）",q_addr_ph:"国家、城市、街道",q_chat:"聊天软件账号：微信、LINE、KakaoTalk 等（选填）",q_height:"身高（cm）",q_weight:"体重（kg）",
+q_kana:"姓名的片假名读音",q_kana_hint:"无法输入片假名时，请用拉丁字母填写读音。",dob_y:"年",dob_m:"月",dob_d:"日",r_kana:"片假名读音",q_notice:"就诊当天请携带身份证件，并佩戴口罩前来。",q_addr:"住址（现居住地）",q_addr_ph:"国家、城市、街道",q_chat:"聊天软件账号：微信、LINE、KakaoTalk 等（选填）",q_height:"身高（cm）",q_weight:"体重（kg）",
 q_cond:"您有慢性病或正在治疗的疾病吗？",q_cond_d:"疾病名称",q_med:"您目前正在服用药物吗？",q_med_d:"药品名称",q_alg:"您有过敏史吗？",q_alg_d:"过敏原",
 q_glp:"您是否使用过 GLP-1 类药物（Mounjaro、Zepbound 等）？",q_blood:"使用后，您是否在本国定期接受抽血检查？",q_issue:"抽血检查结果是否有异常？",
 none:"没有",have:"有",yes:"是",no:"否",
@@ -685,7 +691,7 @@ r_addr:"住址",r_body:"身高／体重",r_cond:"疾病",r_med:"用药",r_alg:"�
 err_q:"请回答标出的问题。"},
 ko:{sq:"문진표",book_sub:"5단계면 끝. 회원가입이 필요 없습니다.",step:"5단계 중 {n}단계",cta_start_s:"약 3분 소요",note_ph:"궁금한 점, 요청 사항 등…",
 q_h:"문진표",q_sub:"안심하고 진료받으실 수 있도록 아는 범위 내에서 작성해 주세요.",
-q_kana:"이름 읽는 법: 가타카나 (선택)",q_addr:"주소 (거주지)",q_addr_ph:"국가, 도시, 상세 주소",q_chat:"메신저 ID: 카카오톡, LINE 등 (선택)",q_height:"키 (cm)",q_weight:"체중 (kg)",
+q_kana:"이름의 가타카나 표기 (읽는 법)",q_kana_hint:"가타카나 입력이 어려우면 발음을 로마자로 적어 주세요.",dob_y:"년",dob_m:"월",dob_d:"일",r_kana:"가타카나",q_notice:"당일에는 신분증을 지참하시고 마스크를 착용하고 내원해 주세요.",q_addr:"주소 (거주지)",q_addr_ph:"국가, 도시, 상세 주소",q_chat:"메신저 ID: 카카오톡, LINE 등 (선택)",q_height:"키 (cm)",q_weight:"체중 (kg)",
 q_cond:"지병이 있으신가요?",q_cond_d:"내용",q_med:"현재 복용 중인 약이 있으신가요?",q_med_d:"약 이름",q_alg:"알레르기가 있으신가요?",q_alg_d:"내용",
 q_glp:"GLP-1 제제(마운자로, 젭바운드 등)를 사용한 적이 있으신가요?",q_blood:"사용 후 본국에서 정기적으로 혈액검사를 받고 계신가요?",q_issue:"혈액검사에서 문제가 있었나요?",
 none:"없음",have:"있음",yes:"네",no:"아니요",
@@ -693,7 +699,7 @@ r_addr:"주소",r_body:"키 / 체중",r_cond:"지병",r_med:"복용 중인 약",
 err_q:"표시된 질문에 답해 주세요."},
 vi:{sq:"Phiếu hỏi bệnh",book_sub:"Chỉ 5 bước. Không cần tạo tài khoản.",step:"Bước {n} / 5",cta_start_s:"Mất khoảng 3 phút",note_ph:"Câu hỏi, yêu cầu…",
 q_h:"Phiếu hỏi bệnh",q_sub:"Vui lòng điền trong phạm vi bạn biết để bác sĩ khám cho bạn an toàn.",
-q_kana:"Tên viết bằng katakana (không bắt buộc)",q_addr:"Địa chỉ (nơi đang sống)",q_addr_ph:"Quốc gia, thành phố, địa chỉ",q_chat:"ID ứng dụng nhắn tin: Zalo, LINE, KakaoTalk… (không bắt buộc)",q_height:"Chiều cao (cm)",q_weight:"Cân nặng (kg)",
+q_kana:"Tên viết bằng katakana (cách đọc)",q_kana_hint:"Nếu không gõ được katakana, hãy viết cách đọc tên bằng chữ Latinh.",dob_y:"Năm",dob_m:"Tháng",dob_d:"Ngày",r_kana:"Katakana",q_notice:"Vào ngày khám, vui lòng mang theo giấy tờ tùy thân và đeo khẩu trang khi đến.",q_addr:"Địa chỉ (nơi đang sống)",q_addr_ph:"Quốc gia, thành phố, địa chỉ",q_chat:"ID ứng dụng nhắn tin: Zalo, LINE, KakaoTalk… (không bắt buộc)",q_height:"Chiều cao (cm)",q_weight:"Cân nặng (kg)",
 q_cond:"Bạn có bệnh mãn tính nào không?",q_cond_d:"Bệnh gì?",q_med:"Bạn có đang dùng thuốc nào không?",q_med_d:"Tên thuốc",q_alg:"Bạn có bị dị ứng không?",q_alg_d:"Dị ứng với gì?",
 q_glp:"Bạn đã từng dùng thuốc GLP-1 (Mounjaro, Zepbound, v.v.) chưa?",q_blood:"Sau khi dùng, bạn có xét nghiệm máu định kỳ tại nước mình không?",q_issue:"Kết quả xét nghiệm máu có vấn đề gì không?",
 none:"Không",have:"Có",yes:"Có",no:"Không",
@@ -701,7 +707,7 @@ r_addr:"Địa chỉ",r_body:"Chiều cao / cân nặng",r_cond:"Bệnh mãn tí
 err_q:"Vui lòng trả lời các câu hỏi được đánh dấu."},
 ja:{sq:"問診票",book_sub:"5ステップで完了。会員登録は不要です。",step:"ステップ {n} / 5",cta_start_s:"約3分で完了",note_ph:"ご質問・ご要望など",
 q_h:"問診票",q_sub:"安心して診察を受けていただけるよう、分かる範囲でご記入ください。",
-q_kana:"お名前の読み（カタカナ・任意）",q_addr:"ご住所（居住地）",q_addr_ph:"国・都市・住所",q_chat:"連絡用アプリのID（KakaoTalk・LINE など／任意）",q_height:"身長（cm）",q_weight:"体重（kg）",
+q_kana:"お名前のカタカナ読み",q_kana_hint:"カタカナの入力が難しい場合は、ローマ字で読み方をご記入ください。",dob_y:"年",dob_m:"月",dob_d:"日",r_kana:"カタカナ読み",q_notice:"当日は身分証ご持参の上、マスク着用でお越し下さい。",q_addr:"ご住所（居住地）",q_addr_ph:"国・都市・住所",q_chat:"連絡用アプリのID（KakaoTalk・LINE など／任意）",q_height:"身長（cm）",q_weight:"体重（kg）",
 q_cond:"持病はありますか？",q_cond_d:"内容",q_med:"現在服用中のお薬はありますか？",q_med_d:"薬名",q_alg:"アレルギーはありますか？",q_alg_d:"内容",
 q_glp:"GLP-1製剤（マンジャロ・ゼップバウンド等）の使用歴はありますか？",q_blood:"使用後、自国内で定期的に採血を受けていますか？",q_issue:"採血の結果に問題はありますか？",
 none:"なし",have:"あり",yes:"はい",no:"いいえ",
@@ -725,6 +731,8 @@ function applyLang(){
   document.documentElement.lang=LOCALE[lang].slice(0,2);
   $$("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
   $$("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
+  $$("[data-al]").forEach(e=>e.setAttribute("aria-label",t(e.dataset.al)));
+  if(errK)$("#err").textContent=t(errK);
   const wf=new Intl.DateTimeFormat(LOCALE[lang],{weekday:"short"});
   $$("[data-d]").forEach(e=>{const d=new Date(2026,0,4+ +e.dataset.d);e.textContent=wf.format(d)}); // 2026-01-04 is a Sunday
   $("#lang").value=lang;
@@ -756,6 +764,13 @@ function whenText(){
   if(!st.date||!st.time)return"";
   return new Intl.DateTimeFormat(LOCALE[lang],{weekday:"short",month:"short",day:"numeric"}).format(st.date)+" · "+st.time;
 }
+function syncDob(){
+  const y=$("#dob-y").value,m=$("#dob-m").value,d=$("#dob-d").value,p=n=>String(n).padStart(2,"0");let v="";
+  if(y&&m&&d){const x=new Date(+y,+m-1,+d);if(x.getMonth()===+m-1)v=y+"-"+p(m)+"-"+p(d)}
+  $("#f-dob").value=v;
+}
+(function(){const Y=new Date().getFullYear(),o=(a,b,s)=>{let h="";for(let i=a;s>0?i<=b:i>=b;i+=s)h+=`<option value="${i}">${i}</option>`;return h};
+  $("#dob-y").insertAdjacentHTML("beforeend",o(Y-18,Y-100,-1));$("#dob-m").insertAdjacentHTML("beforeend",o(1,12,1));$("#dob-d").insertAdjacentHTML("beforeend",o(1,31,1));})();
 const qr=n=>{const e=$(`input[name="q-${n}"]:checked`);return e?e.value:""};
 const qt=id=>$("#q-"+id).value.trim();
 function getQ(){
@@ -771,7 +786,7 @@ function syncQ(){
 function renderReview(){
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const rows=[["r_place",st.place?t(st.place==="clinic"?"in_clinic":"online"):""],["r_visit",st.visit?t(st.visit==="first"?"first":"follow"):""],
-    ["r_when",whenText()],["r_name",$("#f-name").value.trim()],["r_contact",[$("#f-phone").value.trim(),$("#f-email").value.trim()].filter(Boolean).join("\n")]];
+    ["r_when",whenText()],["r_name",$("#f-name").value.trim()],["r_kana",$("#q-kana").value.trim()],["dob",$("#f-dob").value.replace(/-/g,"/")],["r_contact",[$("#f-phone").value.trim(),$("#f-email").value.trim()].filter(Boolean).join("\n")]];
   const q=getQ(), y3=(v,tx)=>v==="yes"?(tx||t("have")):v==="no"?t("none"):"";
   rows.push(["r_addr",q.address],["r_body",q.height&&q.weight?q.height+" cm / "+q.weight+" kg":""],["r_cond",y3(q.cond,q.condText)],["r_med",y3(q.med,q.medText)],["r_alg",y3(q.allergy,q.allergyText)],["r_glp",q.glp1?t(q.glp1):""]);
   if(q.glp1==="yes"){rows.push(["r_blood",q.glp1Blood?t(q.glp1Blood):""]);if(q.glp1Blood==="yes")rows.push(["r_issue",q.glp1Issue?t(q.glp1Issue):""])}
@@ -789,24 +804,26 @@ function renderBar(){
   else{L.textContent=t("cta_again");S.textContent=""}
   S.style.display=S.textContent?"":"none";
 }
-function showErr(k){const e=$("#err");e.textContent=k?t(k):"";e.classList.toggle("on",!!k);if(k)e.scrollIntoView({block:"center",behavior:"smooth"})}
+let errK="";
+function showErr(k){errK=k||"";const e=$("#err");e.textContent=k?t(k):"";e.classList.toggle("on",!!k);if(k)e.scrollIntoView({block:"center",behavior:"smooth"})}
 function toBook(){$("#book").scrollIntoView({behavior:"smooth",block:"start"})}
 function validate(){
   if(st.step===1){return st.place&&st.visit?"":"err_pick"}
   if(st.step===2){return st.date&&st.time?"":"err_time"}
   if(st.step===3){
-    let bad=false;const req={name:v=>v.trim().length>1,dob:v=>!!v,phone:v=>v.replace(/\D/g,"").length>=8,email:v=>/^\S+@\S+\.\S+$/.test(v.trim())};
+    let bad=false;const req={phone:v=>v.replace(/\D/g,"").length>=8,email:v=>/^\S+@\S+\.\S+$/.test(v.trim())};
     for(const k in req){const f=$(`.field[data-f="${k}"]`),ok=req[k]($("#f-"+k).value);f.classList.toggle("bad",!ok);if(!ok)bad=true}
     if(bad)return"err_fill";
-    const b=new Date($("#f-dob").value),n=new Date();let age=n.getFullYear()-b.getFullYear();
-    if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))age--;
-    if(age<20){$('.field[data-f="dob"]').classList.add("bad");return"err_age"}
     const ag=$("#f-agree").checked;$("#agree-wrap").classList.toggle("bad",!ag);
     return ag?"":"err_agree";
   }
   if(st.step===4){
     let bad=false;const q=getQ(),mark=(sel,ok)=>{$(sel).classList.toggle("bad",!ok);if(!ok)bad=true};
     const h=parseFloat(q.height),w=parseFloat(q.weight);
+    const dob=$("#f-dob").value;
+    mark('.field[data-f="name"]',$("#f-name").value.trim().length>1);
+    mark('.field[data-f="q-kana"]',q.kana.length>0);
+    mark('.field[data-f="dob"]',!!dob);
     mark('.field[data-f="q-addr"]',q.address.length>1);
     mark('.field[data-f="q-height"]',h>=100&&h<=250);
     mark('.field[data-f="q-weight"]',w>=25&&w<=400);
@@ -814,14 +831,18 @@ function validate(){
     mark('.yn[data-q="glp"]',!!q.glp1);
     mark('.yn[data-q="blood"]',q.glp1!=="yes"||!!q.glp1Blood);
     mark('.yn[data-q="issue"]',q.glp1Blood!=="yes"||!!q.glp1Issue);
-    return bad?"err_q":"";
+    if(bad)return"err_q";
+    const b=new Date(dob+"T00:00:00"),n=new Date();let age=n.getFullYear()-b.getFullYear();
+    if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))age--;
+    if(age<20){$('.field[data-f="dob"]').classList.add("bad");return"err_age"}
+    return"";
   }
   return"";
 }
 $("#cta").addEventListener("click",()=>{
   if(st.step===0){st.step=1;renderBar();toBook();return}
   if(st.step===6){Object.assign(st,{step:1,place:"",visit:"",date:null,time:""});$$("#book input[type=radio]").forEach(r=>r.checked=false);
-    ["name","dob","phone","email","note"].forEach(k=>$("#f-"+k).value="");["kana","addr","chat","height","weight","cond-t","med-t","alg-t"].forEach(k=>$("#q-"+k).value="");$("#f-agree").checked=false;syncQ();renderDays();renderSlots();renderBar();toBook();return}
+    ["name","dob","phone","email","note"].forEach(k=>$("#f-"+k).value="");["kana","addr","chat","height","weight","cond-t","med-t","alg-t"].forEach(k=>$("#q-"+k).value="");$("#f-agree").checked=false;["y","m","d"].forEach(k=>$("#dob-"+k).value="");syncQ();renderDays();renderSlots();renderBar();toBook();return}
   const r=$("#book").getBoundingClientRect();
   if(r.top>innerHeight*0.6||r.bottom<120){toBook();return}
   if(st.step===5){submit();return}
@@ -846,7 +867,7 @@ $("#book").addEventListener("change",e=>{
   if(e.target.name==="place")st.place=e.target.value;
   if(e.target.name==="visit")st.visit=e.target.value;
   if(st.step===0)st.step=1;
-  syncQ();showErr("");renderBar();
+  syncDob();syncQ();showErr("");renderBar();
 });
 $("#days").addEventListener("click",e=>{const b=e.target.closest(".day");if(!b||b.disabled)return;st.date=new Date(+b.dataset.k);st.time="";showErr("");renderDays();renderSlots();renderBar()});
 $("#slots").addEventListener("click",e=>{const b=e.target.closest(".slot");if(!b||b.disabled)return;st.time=b.dataset.t;showErr("");renderSlots();renderBar()});
