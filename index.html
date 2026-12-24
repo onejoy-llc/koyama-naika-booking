@@ -230,6 +230,13 @@ details p{padding:0 18px 18px;font-size:14.5px;color:var(--bark)}
   border-bottom:3px solid var(--leaf-deep);transform:rotate(-45deg)}
 .done h3{font-family:var(--serif);font-weight:400;font-size:25px;color:var(--leaf-ink);margin-bottom:8px}
 .done p{color:var(--bark);font-size:15px}
+.meetbox{margin:0 0 18px;padding:16px;border-radius:16px;background:var(--moss);text-align:left}
+.meetbox .mh{font-weight:700;font-size:14.5px;color:var(--leaf-ink);margin:0 0 8px}
+.meetbox .murl{display:block;padding:12px 14px;border-radius:12px;background:var(--paper);color:var(--leaf-ink);font-weight:700;font-size:15px;word-break:break-all;text-decoration:underline;user-select:all}
+.meetbox .mdemo{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
+.meetbox .mbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.meetbox .mbtn .btn-o{background:var(--paper);font:inherit;font-weight:700;font-size:13.5px;line-height:1.3;color:var(--leaf-ink);cursor:pointer;width:100%;padding:8px 6px}
+.meetbox .mnote{font-size:13px;color:var(--bark);margin:10px 2px 0;line-height:1.55}
 .pv{margin:0 0 16px}.pv .btn-o{display:inline-flex;padding:8px 18px}
 .demo{display:inline-block;margin:16px 0;padding:8px 14px;border-radius:10px;background:var(--warn-bg);color:var(--warn);font-size:13px;font-weight:500}
 
@@ -461,6 +468,14 @@ footer a{color:var(--leaf-deep);font-weight:500}
             <p data-i="done_p"></p>
             <p class="refno"><span data-i="ref_l"></span><b id="ref"></b></p>
             <p class="notice bring" data-i="q_notice"></p>
+            <div class="meetbox" id="meetbox" hidden>
+              <p class="mh" data-i="meet_h"></p>
+              <a class="murl" id="meet-url" target="_blank" rel="noopener"></a>
+              <p class="mdemo" id="meet-demo" data-i="meet_demo" hidden></p>
+              <div class="mbtn"><button type="button" class="btn-o" id="meet-copy" data-i="meet_copy"></button><button type="button" class="btn-o" id="meet-save" data-i="meet_save"></button></div>
+              <p class="mnote" data-i="meet_p"></p>
+            </div>
+            <p class="notice" id="meet-later" data-i="meet_later" hidden style="margin:0 0 18px;text-align:left"></p>
             <p class="demo" id="demo" data-i="demo"></p>
             <p class="pv" hidden><a class="btn-o" href="admin.html">管理画面でこの予約を見る（プレビュー用）</a></p>
             <ul class="review" id="review2" style="text-align:left"></ul>
@@ -675,7 +690,7 @@ for(const k in X2)Object.assign(T[k],X2[k]);
 const X3={
 en:{sq:"Questionnaire",book_sub:"Five short steps. No account needed.",step:"Step {n} of 5",cta_start_s:"Takes about 3 minutes",note_ph:"Questions or requests…",
 q_h:"Medical questionnaire",q_sub:"Please answer as far as you can, so the doctor can see you safely.",
-q_kana:"Your name in katakana (how it is read)",q_kana_hint:"If you cannot type katakana, write how your name is pronounced in Latin letters.",dob_y:"Year",dob_m:"Month",dob_d:"Day",r_kana:"Katakana",q_notice:"On the day, please bring your ID and wear a mask when you come.",q_addr:"Home address (where you live now)",q_addr_ph:"Country, city, street",q_chat:"Messaging app ID: KakaoTalk, LINE, WeChat, Zalo… (optional)",q_height:"Height (cm)",q_weight:"Weight (kg)",
+meet_h:"Your online consultation link (Google Meet)",meet_p:"Open this link at your appointment time. Please copy or save it now.",meet_copy:"Copy link",meet_copied:"Copied",meet_save:"Add to calendar",meet_later:"We will send you the link for your online consultation by email before your appointment.",meet_demo:"Sample link (preview only)",meet_ics:"Online consultation - Koyama Internal Medicine Clinic",q_kana:"Your name in katakana (how it is read)",q_kana_hint:"If you cannot type katakana, write how your name is pronounced in Latin letters.",dob_y:"Year",dob_m:"Month",dob_d:"Day",r_kana:"Katakana",q_notice:"On the day, please bring your ID and wear a mask when you come.",q_addr:"Home address (where you live now)",q_addr_ph:"Country, city, street",q_chat:"Messaging app ID: KakaoTalk, LINE, WeChat, Zalo… (optional)",q_height:"Height (cm)",q_weight:"Weight (kg)",
 q_cond:"Do you have any ongoing medical conditions?",q_cond_d:"Which condition?",q_med:"Are you taking any medicines now?",q_med_d:"Medicine names",q_alg:"Do you have any allergies?",q_alg_d:"Allergic to what?",
 q_glp:"Have you used a GLP-1 medicine before (Mounjaro, Zepbound, etc.)?",q_blood:"Since using it, have you had regular blood tests in your home country?",q_issue:"Did the blood tests show any problems?",
 none:"None",have:"Yes",yes:"Yes",no:"No",
@@ -683,7 +698,7 @@ r_addr:"Address",r_body:"Height / weight",r_cond:"Conditions",r_med:"Medicines",
 err_q:"Please answer the highlighted questions."},
 zh:{sq:"问诊表",book_sub:"只需五步，无需注册账号。",step:"第 {n} 步，共 5 步",cta_start_s:"约需3分钟",note_ph:"想咨询的问题、需求等…",
 q_h:"问诊表",q_sub:"为了让您安心就诊，请在了解的范围内填写。",
-q_kana:"姓名的片假名读音",q_kana_hint:"无法输入片假名时，请用拉丁字母填写读音。",dob_y:"年",dob_m:"月",dob_d:"日",r_kana:"片假名读音",q_notice:"就诊当天请携带身份证件，并佩戴口罩前来。",q_addr:"住址（现居住地）",q_addr_ph:"国家、城市、街道",q_chat:"聊天软件账号：微信、LINE、KakaoTalk 等（选填）",q_height:"身高（cm）",q_weight:"体重（kg）",
+meet_h:"线上问诊链接（Google Meet）",meet_p:"请在预约时间打开此链接。请现在复制或保存。",meet_copy:"复制链接",meet_copied:"已复制",meet_save:"添加到日历",meet_later:"线上问诊的链接将在预约日前通过电子邮件发送给您。",meet_demo:"示例链接（仅供预览）",meet_ics:"线上问诊 - 小山内科诊所",q_kana:"姓名的片假名读音",q_kana_hint:"无法输入片假名时，请用拉丁字母填写读音。",dob_y:"年",dob_m:"月",dob_d:"日",r_kana:"片假名读音",q_notice:"就诊当天请携带身份证件，并佩戴口罩前来。",q_addr:"住址（现居住地）",q_addr_ph:"国家、城市、街道",q_chat:"聊天软件账号：微信、LINE、KakaoTalk 等（选填）",q_height:"身高（cm）",q_weight:"体重（kg）",
 q_cond:"您有慢性病或正在治疗的疾病吗？",q_cond_d:"疾病名称",q_med:"您目前正在服用药物吗？",q_med_d:"药品名称",q_alg:"您有过敏史吗？",q_alg_d:"过敏原",
 q_glp:"您是否使用过 GLP-1 类药物（Mounjaro、Zepbound 等）？",q_blood:"使用后，您是否在本国定期接受抽血检查？",q_issue:"抽血检查结果是否有异常？",
 none:"没有",have:"有",yes:"是",no:"否",
@@ -691,7 +706,7 @@ r_addr:"住址",r_body:"身高／体重",r_cond:"疾病",r_med:"用药",r_alg:"�
 err_q:"请回答标出的问题。"},
 ko:{sq:"문진표",book_sub:"5단계면 끝. 회원가입이 필요 없습니다.",step:"5단계 중 {n}단계",cta_start_s:"약 3분 소요",note_ph:"궁금한 점, 요청 사항 등…",
 q_h:"문진표",q_sub:"안심하고 진료받으실 수 있도록 아는 범위 내에서 작성해 주세요.",
-q_kana:"이름의 가타카나 표기 (읽는 법)",q_kana_hint:"가타카나 입력이 어려우면 발음을 로마자로 적어 주세요.",dob_y:"년",dob_m:"월",dob_d:"일",r_kana:"가타카나",q_notice:"당일에는 신분증을 지참하시고 마스크를 착용하고 내원해 주세요.",q_addr:"주소 (거주지)",q_addr_ph:"국가, 도시, 상세 주소",q_chat:"메신저 ID: 카카오톡, LINE 등 (선택)",q_height:"키 (cm)",q_weight:"체중 (kg)",
+meet_h:"온라인 진료 링크 (Google Meet)",meet_p:"예약 시간에 이 링크를 열어 주세요. 지금 복사하거나 저장해 두세요.",meet_copy:"링크 복사",meet_copied:"복사됨",meet_save:"캘린더에 추가",meet_later:"온라인 진료 링크는 예약일 전에 이메일로 보내 드립니다.",meet_demo:"샘플 링크 (미리보기용)",meet_ics:"온라인 진료 - 고야마 내과 클리닉",q_kana:"이름의 가타카나 표기 (읽는 법)",q_kana_hint:"가타카나 입력이 어려우면 발음을 로마자로 적어 주세요.",dob_y:"년",dob_m:"월",dob_d:"일",r_kana:"가타카나",q_notice:"당일에는 신분증을 지참하시고 마스크를 착용하고 내원해 주세요.",q_addr:"주소 (거주지)",q_addr_ph:"국가, 도시, 상세 주소",q_chat:"메신저 ID: 카카오톡, LINE 등 (선택)",q_height:"키 (cm)",q_weight:"체중 (kg)",
 q_cond:"지병이 있으신가요?",q_cond_d:"내용",q_med:"현재 복용 중인 약이 있으신가요?",q_med_d:"약 이름",q_alg:"알레르기가 있으신가요?",q_alg_d:"내용",
 q_glp:"GLP-1 제제(마운자로, 젭바운드 등)를 사용한 적이 있으신가요?",q_blood:"사용 후 본국에서 정기적으로 혈액검사를 받고 계신가요?",q_issue:"혈액검사에서 문제가 있었나요?",
 none:"없음",have:"있음",yes:"네",no:"아니요",
@@ -699,7 +714,7 @@ r_addr:"주소",r_body:"키 / 체중",r_cond:"지병",r_med:"복용 중인 약",
 err_q:"표시된 질문에 답해 주세요."},
 vi:{sq:"Phiếu hỏi bệnh",book_sub:"Chỉ 5 bước. Không cần tạo tài khoản.",step:"Bước {n} / 5",cta_start_s:"Mất khoảng 3 phút",note_ph:"Câu hỏi, yêu cầu…",
 q_h:"Phiếu hỏi bệnh",q_sub:"Vui lòng điền trong phạm vi bạn biết để bác sĩ khám cho bạn an toàn.",
-q_kana:"Tên viết bằng katakana (cách đọc)",q_kana_hint:"Nếu không gõ được katakana, hãy viết cách đọc tên bằng chữ Latinh.",dob_y:"Năm",dob_m:"Tháng",dob_d:"Ngày",r_kana:"Katakana",q_notice:"Vào ngày khám, vui lòng mang theo giấy tờ tùy thân và đeo khẩu trang khi đến.",q_addr:"Địa chỉ (nơi đang sống)",q_addr_ph:"Quốc gia, thành phố, địa chỉ",q_chat:"ID ứng dụng nhắn tin: Zalo, LINE, KakaoTalk… (không bắt buộc)",q_height:"Chiều cao (cm)",q_weight:"Cân nặng (kg)",
+meet_h:"Link khám trực tuyến (Google Meet)",meet_p:"Hãy mở link này vào giờ hẹn. Vui lòng sao chép hoặc lưu lại ngay bây giờ.",meet_copy:"Sao chép link",meet_copied:"Đã sao chép",meet_save:"Thêm vào lịch",meet_later:"Chúng tôi sẽ gửi link khám trực tuyến cho bạn qua email trước ngày hẹn.",meet_demo:"Link mẫu (chỉ để xem trước)",meet_ics:"Khám trực tuyến - Phòng khám Nội khoa Koyama",q_kana:"Tên viết bằng katakana (cách đọc)",q_kana_hint:"Nếu không gõ được katakana, hãy viết cách đọc tên bằng chữ Latinh.",dob_y:"Năm",dob_m:"Tháng",dob_d:"Ngày",r_kana:"Katakana",q_notice:"Vào ngày khám, vui lòng mang theo giấy tờ tùy thân và đeo khẩu trang khi đến.",q_addr:"Địa chỉ (nơi đang sống)",q_addr_ph:"Quốc gia, thành phố, địa chỉ",q_chat:"ID ứng dụng nhắn tin: Zalo, LINE, KakaoTalk… (không bắt buộc)",q_height:"Chiều cao (cm)",q_weight:"Cân nặng (kg)",
 q_cond:"Bạn có bệnh mãn tính nào không?",q_cond_d:"Bệnh gì?",q_med:"Bạn có đang dùng thuốc nào không?",q_med_d:"Tên thuốc",q_alg:"Bạn có bị dị ứng không?",q_alg_d:"Dị ứng với gì?",
 q_glp:"Bạn đã từng dùng thuốc GLP-1 (Mounjaro, Zepbound, v.v.) chưa?",q_blood:"Sau khi dùng, bạn có xét nghiệm máu định kỳ tại nước mình không?",q_issue:"Kết quả xét nghiệm máu có vấn đề gì không?",
 none:"Không",have:"Có",yes:"Có",no:"Không",
@@ -707,7 +722,7 @@ r_addr:"Địa chỉ",r_body:"Chiều cao / cân nặng",r_cond:"Bệnh mãn tí
 err_q:"Vui lòng trả lời các câu hỏi được đánh dấu."},
 ja:{sq:"問診票",book_sub:"5ステップで完了。会員登録は不要です。",step:"ステップ {n} / 5",cta_start_s:"約3分で完了",note_ph:"ご質問・ご要望など",
 q_h:"問診票",q_sub:"安心して診察を受けていただけるよう、分かる範囲でご記入ください。",
-q_kana:"お名前のカタカナ読み",q_kana_hint:"カタカナの入力が難しい場合は、ローマ字で読み方をご記入ください。",dob_y:"年",dob_m:"月",dob_d:"日",r_kana:"カタカナ読み",q_notice:"当日は身分証ご持参の上、マスク着用でお越し下さい。",q_addr:"ご住所（居住地）",q_addr_ph:"国・都市・住所",q_chat:"連絡用アプリのID（KakaoTalk・LINE など／任意）",q_height:"身長（cm）",q_weight:"体重（kg）",
+meet_h:"オンライン診療のURL（Google Meet）",meet_p:"ご予約の時間になりましたら、このURLを開いてください。今のうちにコピーまたは保存をお願いします。",meet_copy:"URLをコピー",meet_copied:"コピーしました",meet_save:"カレンダーに保存",meet_later:"オンライン診療のURLは、ご予約日までにメールでお送りします。",meet_demo:"見本のURL（プレビュー用）",meet_ics:"オンライン診療 - こやま内科クリニック",q_kana:"お名前のカタカナ読み",q_kana_hint:"カタカナの入力が難しい場合は、ローマ字で読み方をご記入ください。",dob_y:"年",dob_m:"月",dob_d:"日",r_kana:"カタカナ読み",q_notice:"当日は身分証ご持参の上、マスク着用でお越し下さい。",q_addr:"ご住所（居住地）",q_addr_ph:"国・都市・住所",q_chat:"連絡用アプリのID（KakaoTalk・LINE など／任意）",q_height:"身長（cm）",q_weight:"体重（kg）",
 q_cond:"持病はありますか？",q_cond_d:"内容",q_med:"現在服用中のお薬はありますか？",q_med_d:"薬名",q_alg:"アレルギーはありますか？",q_alg_d:"内容",
 q_glp:"GLP-1製剤（マンジャロ・ゼップバウンド等）の使用歴はありますか？",q_blood:"使用後、自国内で定期的に採血を受けていますか？",q_issue:"採血の結果に問題はありますか？",
 none:"なし",have:"あり",yes:"はい",no:"いいえ",
@@ -719,7 +734,7 @@ const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Stri
 const LOCALE={en:"en-US",zh:"zh-CN",ko:"ko-KR",vi:"vi-VN",ja:"ja-JP"};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let lang="en";
-const st={step:0,place:"",visit:"",date:null,time:""};
+const st={step:0,place:"",visit:"",date:null,time:"",meet:null,later:false,ref:""};
 const t=k=>(T[lang][k]??T.en[k]??k);
 
 function pickLang(){
@@ -798,6 +813,8 @@ function renderBar(){
   $$(".pane").forEach(p=>p.classList.toggle("on",+p.dataset.pane===(s===0?1:s)));
   $$("#steps li").forEach((li,i)=>{li.classList.toggle("on",i+1===Math.max(1,s)&&s<6);li.classList.toggle("done",i+1<s)});
   $$(".bring").forEach(e=>e.hidden=st.place!=="clinic");
+  const mt=s===6&&st.meet;$("#meetbox").hidden=!mt;$("#meet-later").hidden=!(s===6&&st.later);
+  if(mt){const a=$("#meet-url");a.textContent=st.meet.url;a.href=st.meet.url;$("#meet-demo").hidden=!st.meet.demo}
   $("#back").classList.toggle("on",s>=2&&s<=5);
   if(s===0){L.textContent=t("cta_start");S.textContent=t("cta_start_s")}
   else if(s<=4){L.textContent=t("cta_next");S.textContent=t("step").replace("{n}",s)+(s>=2&&whenText()?" · "+whenText():"")}
@@ -842,7 +859,7 @@ function validate(){
 }
 $("#cta").addEventListener("click",()=>{
   if(st.step===0){st.step=1;renderBar();toBook();return}
-  if(st.step===6){Object.assign(st,{step:1,place:"",visit:"",date:null,time:""});$$("#book input[type=radio]").forEach(r=>r.checked=false);
+  if(st.step===6){Object.assign(st,{step:1,place:"",visit:"",date:null,time:"",meet:null,later:false,ref:""});$$("#book input[type=radio]").forEach(r=>r.checked=false);
     ["name","dob","phone","email","note"].forEach(k=>$("#f-"+k).value="");["kana","addr","chat","height","weight","cond-t","med-t","alg-t"].forEach(k=>$("#q-"+k).value="");$("#f-agree").checked=false;["y","m","d"].forEach(k=>$("#dob-"+k).value="");syncQ();renderDays();renderSlots();renderBar();toBook();return}
   const r=$("#book").getBoundingClientRect();
   if(r.top>innerHeight*0.6||r.bottom<120){toBook();return}
@@ -860,9 +877,29 @@ async function submit(){
     renderBar();showErr(r.error==="full"?"err_full":"err_send");return;
   }
   $("#demo").hidden=r.mode==="server"; $("#ref").textContent=r.booking.ref;
+  st.ref=r.booking.ref; st.meet=st.place==="online"&&r.meetUrl?{url:r.meetUrl,demo:!!r.meetDemo}:null; st.later=st.place==="online"&&!st.meet;
   showErr(""); st.step=6; renderReview(); renderBar(); toBook();
   KC.availability().then(a=>{AV=a;renderDays()});
 }
+// オンライン診療のURL：コピーと、カレンダーへの保存（.icsファイル）
+$("#meet-copy").addEventListener("click",async e=>{
+  const u=st.meet&&st.meet.url,b=e.currentTarget;if(!u)return;let ok=false;
+  try{await navigator.clipboard.writeText(u);ok=true}catch(_){
+    const ta=document.createElement("textarea");ta.value=u;ta.style.cssText="position:fixed;opacity:0";document.body.append(ta);ta.select();try{ok=document.execCommand("copy")}catch(_){}ta.remove()}
+  if(ok){b.textContent=t("meet_copied");setTimeout(()=>{b.textContent=t("meet_copy")},2000)}
+});
+$("#meet-save").addEventListener("click",()=>{
+  if(!st.meet||!st.date||!st.time)return;
+  const [h,m]=st.time.split(":").map(Number),p=n=>String(n).padStart(2,"0");
+  const utc=min=>{const d=new Date(Date.UTC(st.date.getFullYear(),st.date.getMonth(),st.date.getDate(),h-9,m+min));return d.getUTCFullYear()+p(d.getUTCMonth()+1)+p(d.getUTCDate())+"T"+p(d.getUTCHours())+p(d.getUTCMinutes())+"00Z"}; // 日本時間→世界標準時
+  const esc=s=>String(s).replace(/[\\,;]/g,"\\$&").replace(/\n/g,"\\n"),n=new Date();
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Koyama Clinic//Booking//EN","METHOD:PUBLISH","BEGIN:VEVENT","UID:"+st.ref+"@koyama-naika.com",
+    "DTSTAMP:"+n.getUTCFullYear()+p(n.getUTCMonth()+1)+p(n.getUTCDate())+"T"+p(n.getUTCHours())+p(n.getUTCMinutes())+p(n.getUTCSeconds())+"Z",
+    "DTSTART:"+utc(0),"DTEND:"+utc(30),"SUMMARY:"+esc(t("meet_ics")),"LOCATION:"+esc(st.meet.url),"DESCRIPTION:"+esc(t("meet_h")+"\n"+st.meet.url+"\n\n"+t("ref_l")+" "+st.ref),"URL:"+st.meet.url,
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+esc(t("meet_ics")),"TRIGGER:-PT15M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));a.download="koyama-clinic-"+st.ref+".ics";
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+});
 $("#back").addEventListener("click",()=>{if(st.step>1){showErr("");st.step--;renderBar();toBook()}});
 $("#book").addEventListener("change",e=>{
   if(e.target.name==="place")st.place=e.target.value;

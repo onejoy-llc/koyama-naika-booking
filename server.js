@@ -147,6 +147,77 @@ function smtpSend(to, subject, text) {
   });
 }
 
+// ---- Googleカレンダー連携（オンライン診療の予定とMeetのURLを自動で作る）----
+// 院のGoogleアカウントで一度「連携」すると、その許可（refresh token）を config.json に保存して使う
+const G_TEST = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(process.env.GOOGLE_API_BASE || "") ? process.env.GOOGLE_API_BASE : ""; // 動作テスト用
+const G_AUTH = G_TEST ? G_TEST + "/auth" : "https://accounts.google.com/o/oauth2/v2/auth";
+const G_TOKEN = G_TEST ? G_TEST + "/token" : "https://oauth2.googleapis.com/token";
+const G_CAL = (G_TEST || "https://www.googleapis.com") + "/calendar/v3";
+const G_SCOPE = "https://www.googleapis.com/auth/calendar.events";
+const gConf = () => Object.assign({ clientId: "", clientSecret: "", refreshToken: "" }, conf.google || {});
+const gReady = () => { const g = gConf(); return !!(g.clientId && g.clientSecret && g.refreshToken); };
+const siteUrl = req => {
+  if (conf.siteUrl) return String(conf.siteUrl).replace(/\/+$/, "");
+  const h = req.headers.host || ("localhost:" + PORT);
+  return (/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(h) ? "http://" : "https://") + h;
+};
+const gPublic = req => { const g = gConf(); return { hasClient: !!(g.clientId && g.clientSecret), clientId: g.clientId, connected: gReady(), redirectUri: siteUrl(req) + "/api/google/callback" }; };
+let gTok = { v: "", exp: 0 };
+const gStates = new Map(); // 連携の途中であることを確かめる合言葉 -> { 期限, 戻り先 }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function gAccess() {
+  if (gTok.v && gTok.exp > Date.now() + 60000) return gTok.v;
+  const g = gConf();
+  const r = await fetch(G_TOKEN, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ client_id: g.clientId, client_secret: g.clientSecret, refresh_token: g.refreshToken, grant_type: "refresh_token" }), signal: AbortSignal.timeout(15000) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) throw new Error(j.error === "invalid_grant" ? "Googleとの連携が切れています。設定から連携し直してください" : "Googleの認証に失敗しました（" + (j.error || r.status) + "）");
+  gTok = { v: j.access_token, exp: Date.now() + (Number(j.expires_in) || 3600) * 1000 };
+  return gTok.v;
+}
+async function gApi(method, pathq, data) {
+  const r = await fetch(G_CAL + pathq, { method, headers: Object.assign({ Authorization: "Bearer " + await gAccess() }, data ? { "Content-Type": "application/json" } : {}),
+    body: data ? JSON.stringify(data) : undefined, signal: AbortSignal.timeout(20000) });
+  if (r.status === 204) return {};
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error("Googleカレンダーのエラー（" + ((j.error && j.error.message) || r.status) + "）"); e.status = r.status; throw e; }
+  return j;
+}
+const gTimes = r => { // 予定は30分（日本時間）
+  const [h, mi] = r.time.split(":").map(Number), e = h * 60 + mi + 30;
+  return { start: { dateTime: r.date + "T" + r.time + ":00+09:00", timeZone: "Asia/Tokyo" }, end: { dateTime: r.date + "T" + pad(Math.floor(e / 60)) + ":" + pad(e % 60) + ":00+09:00", timeZone: "Asia/Tokyo" } };
+};
+const meetOf = ev => ev.hangoutLink || (((ev.conferenceData || {}).entryPoints || []).find(x => x.entryPointType === "video") || {}).uri || "";
+const evPath = id => "/calendars/primary/events/" + encodeURIComponent(id);
+async function gCreate(r) {
+  const LJ = { en: "英語", zh: "中国語", ko: "韓国語", vi: "ベトナム語", ja: "日本語" };
+  const data = Object.assign({
+    summary: "オンライン診療　" + r.name + "（" + r.ref + "）",
+    description: ["予約番号：" + r.ref, "区分：" + (r.visit === "follow" ? "再診" : "初診"), r.phone && "電話：" + r.phone, r.email && "メール：" + r.email, LJ[r.lang] && "言語：" + LJ[r.lang]].filter(Boolean).concat("", "予約サイトから自動で登録された予定です。").join("\n"),
+    conferenceData: { createRequest: { requestId: r.id + "-" + Date.now().toString(36), conferenceSolutionKey: { type: "hangoutsMeet" } } }
+  }, gTimes(r));
+  let ev = await gApi("POST", "/calendars/primary/events?conferenceDataVersion=1", data), url = meetOf(ev);
+  for (let i = 0; i < 3 && !url && ev.id; i++) { await sleep(800); ev = await gApi("GET", evPath(ev.id)); url = meetOf(ev); } // Meetの発行が少し遅れることがある
+  if (!url) { if (ev.id) await gApi("DELETE", evPath(ev.id)).catch(() => {}); throw new Error("MeetのURLを発行できませんでした"); }
+  return { url, eventId: ev.id, htmlLink: ev.htmlLink || "", createdAt: new Date().toISOString() };
+}
+async function gRemove(meet) { // 予定を消す（すでに無い場合は成功扱い）
+  if (!meet || !meet.eventId || !gReady()) return;
+  try { await gApi("DELETE", evPath(meet.eventId)); } catch (e) { if (e.status !== 404 && e.status !== 410) throw e; }
+}
+function patchRec(id, fn) { // 最新の一覧を読み直してから1件だけ書き換える
+  const list = getBookings(), r = list.find(x => x.id === id);
+  if (r) { fn(r); writeJson(F_BOOK, list); }
+  return r;
+}
+// オンライン診療の予約に、まだ無ければ予定とMeetを作る。結果（URLまたはエラー）を予約に記録する
+async function ensureMeet(rec) {
+  if (rec.place !== "online" || rec.status === "cancelled" || (rec.meet && rec.meet.url) || !gReady()) return rec;
+  let meet = null, err = "";
+  try { meet = await gCreate(rec); } catch (e) { err = e.message; }
+  return patchRec(rec.id, r => { if (meet) { r.meet = meet; delete r.meetError; } else r.meetError = err; }) || rec;
+}
+
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon" };
 const send = (res, code, obj) => { res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }); res.end(JSON.stringify(obj)); };
 function body(req) {
@@ -166,6 +237,22 @@ function authed(req) {
 
 async function api(req, res, p) {
   const m = req.method;
+  if (p === "/api/google/callback" && m === "GET") { // Googleの許可画面から戻ってくる場所
+    const q = new URL(req.url, "http://x").searchParams, st = gStates.get(q.get("state") || "");
+    gStates.delete(q.get("state") || "");
+    const back = ok => { res.writeHead(302, { Location: "/admin.html?google=" + ok, "Cache-Control": "no-store" }); res.end(); };
+    if (!st || st.exp < Date.now() || !q.get("code")) return back("ng");
+    try {
+      const g = gConf();
+      const r = await fetch(G_TOKEN, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ code: q.get("code"), client_id: g.clientId, client_secret: g.clientSecret, redirect_uri: st.redirect, grant_type: "authorization_code" }), signal: AbortSignal.timeout(15000) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.refresh_token) return back("ng");
+      conf.google = Object.assign({}, conf.google, { refreshToken: j.refresh_token }); writeJson(F_CONF, conf);
+      gTok = j.access_token ? { v: j.access_token, exp: Date.now() + (Number(j.expires_in) || 3600) * 1000 } : { v: "", exp: 0 };
+      return back("ok");
+    } catch (e) { return back("ng"); }
+  }
   if (p === "/api/ping") return send(res, 200, { ok: true });
 
   if (p === "/api/availability" && m === "GET") {
@@ -182,9 +269,10 @@ async function api(req, res, p) {
     if (b.date < dayStr(3) || s.closed.includes(b.date) || !slotsFor(b.date).includes(b.time)) return send(res, 409, { error: "full" });
     const list = getBookings();
     if ((fullMap(list, s.capacity)[b.date] || []).includes(b.time)) return send(res, 409, { error: "full" });
-    const rec = newRecord(b, "web");
+    let rec = newRecord(b, "web");
     list.push(rec); writeJson(F_BOOK, list);
-    return send(res, 200, { booking: { ref: rec.ref, date: rec.date, time: rec.time } });
+    rec = await ensureMeet(rec); // オンライン診療ならGoogleカレンダーに予定とMeetを作る（失敗しても予約は受け付ける）
+    return send(res, 200, { booking: { ref: rec.ref, date: rec.date, time: rec.time, place: rec.place, meetUrl: (rec.meet && rec.meet.url) || "" } });
   }
 
   if (p === "/api/login" && m === "POST") {
@@ -202,9 +290,43 @@ async function api(req, res, p) {
     if (p === "/api/admin/bookings" && m === "POST") { // 電話予約などを手入力
       const b = await body(req);
       if (!str(b.name, 80) || !isDate(b.date) || !isTime(b.time)) return send(res, 400, { error: "invalid" });
-      const list = getBookings(), rec = newRecord(b, "staff");
+      const list = getBookings(); let rec = newRecord(b, "staff");
       list.push(rec); writeJson(F_BOOK, list);
+      rec = await ensureMeet(rec);
       return send(res, 200, { booking: rec });
+    }
+    if (p === "/api/admin/gconfig" && m === "GET") return send(res, 200, gPublic(req));
+    if (p === "/api/admin/gconfig" && m === "PUT") {
+      const b = await body(req), old = gConf(), id = str(b.clientId, 200);
+      const nx = { clientId: id, clientSecret: b.clientSecret ? String(b.clientSecret).trim().slice(0, 200) : old.clientSecret, refreshToken: id === old.clientId ? old.refreshToken : "" };
+      conf.google = nx; writeJson(F_CONF, conf); gTok = { v: "", exp: 0 };
+      return send(res, 200, gPublic(req));
+    }
+    if (p === "/api/admin/gauth" && m === "POST") { // Googleの許可画面のURLを作る
+      const g = gConf(); if (!g.clientId || !g.clientSecret) return send(res, 400, { error: "noconfig" });
+      const state = crypto.randomBytes(16).toString("hex"), redirect = siteUrl(req) + "/api/google/callback";
+      for (const [k, v] of gStates) if (v.exp < Date.now()) gStates.delete(k);
+      gStates.set(state, { exp: Date.now() + 10 * 60 * 1000, redirect });
+      return send(res, 200, { url: G_AUTH + "?" + new URLSearchParams({ client_id: g.clientId, redirect_uri: redirect, response_type: "code", scope: G_SCOPE, access_type: "offline", prompt: "consent", state }) });
+    }
+    if (p === "/api/admin/gdisconnect" && m === "POST") {
+      conf.google = Object.assign({}, conf.google, { refreshToken: "" }); writeJson(F_CONF, conf); gTok = { v: "", exp: 0 };
+      return send(res, 200, gPublic(req));
+    }
+    if (p === "/api/admin/gtest" && m === "POST") {
+      if (!gReady()) return send(res, 400, { error: "noconfig" });
+      try { await gApi("GET", "/calendars/primary/events?maxResults=1"); } catch (e) { return send(res, 502, { error: "google", detail: e.message }); }
+      return send(res, 200, { ok: true });
+    }
+    const mg = p.match(/^\/api\/admin\/bookings\/([0-9a-f]+)\/meet$/);
+    if (mg && m === "POST") { // Meetを作り直す（予約時に作れなかった場合など）
+      const r0 = getBookings().find(x => x.id === mg[1]);
+      if (!r0) return send(res, 404, { error: "notfound" });
+      if (!gReady()) return send(res, 400, { error: "noconfig" });
+      if (r0.place !== "online" || r0.status === "cancelled") return send(res, 400, { error: "invalid" });
+      const r = await ensureMeet(r0);
+      if (!(r.meet && r.meet.url)) return send(res, 502, { error: "google", detail: r.meetError || "" });
+      return send(res, 200, { booking: r });
     }
     if (p === "/api/admin/mailconfig" && m === "GET") return send(res, 200, mailPublic());
     if (p === "/api/admin/mailconfig" && m === "PUT") {
@@ -239,7 +361,7 @@ async function api(req, res, p) {
       const list = getBookings(), i = list.findIndex(x => x.id === mm[1]);
       if (i < 0) return send(res, 404, { error: "notfound" });
       if (m === "PATCH") {
-        const b = await body(req), r = list[i];
+        const b = await body(req), r = list[i], was = r.date + " " + r.time;
         if (["new", "confirmed", "done", "cancelled"].includes(b.status)) r.status = b.status;
         if (isDate(b.date)) r.date = b.date;
         if (isTime(b.time)) r.time = b.time;
@@ -247,9 +369,24 @@ async function api(req, res, p) {
         if (b.mailed === true) r.mailedAt = new Date().toISOString();
         r.updatedAt = new Date().toISOString();
         writeJson(F_BOOK, list);
-        return send(res, 200, { booking: r });
+        // Googleカレンダーの予定も合わせる：キャンセルなら消す、日時が変わったら動かす
+        let out = r;
+        if (r.meet && r.meet.eventId && gReady()) {
+          if (r.status === "cancelled") {
+            let err = ""; try { await gRemove(r.meet); } catch (e) { err = e.message; }
+            out = patchRec(r.id, x => { if (err) x.meetError = err; else { delete x.meet; delete x.meetError; } }) || r;
+          } else if (was !== r.date + " " + r.time) {
+            let err = ""; try { await gApi("PATCH", evPath(r.meet.eventId), gTimes(r)); } catch (e) { err = e.message; }
+            out = patchRec(r.id, x => { if (err) x.meetError = "予定の日時を変更できませんでした。" + err; else delete x.meetError; }) || r;
+          }
+        }
+        return send(res, 200, { booking: out });
       }
-      if (m === "DELETE") { list.splice(i, 1); writeJson(F_BOOK, list); return send(res, 200, { ok: true }); }
+      if (m === "DELETE") {
+        const gone = list[i]; list.splice(i, 1); writeJson(F_BOOK, list);
+        await gRemove(gone.meet).catch(() => {});
+        return send(res, 200, { ok: true });
+      }
     }
     if (p === "/api/admin/settings" && m === "GET") return send(res, 200, { settings: getSettings() });
     if (p === "/api/admin/settings" && m === "PUT") {

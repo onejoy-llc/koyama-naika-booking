@@ -47,11 +47,13 @@ const KC = (() => {
       const s = defS(); return { closed: s.closed, full: fullMap(ls.get(LS_B, []), s.capacity) };
     },
     async createBooking(b) {
-      if (await detect() === "server") { const r = await api("POST", "api/bookings", b); return r.error ? r : { mode: "server", booking: r.booking }; }
+      if (await detect() === "server") { const r = await api("POST", "api/bookings", b); return r.error ? r : { mode: "server", booking: r.booking, meetUrl: r.booking.meetUrl || "" }; }
       const s = defS(), list = ls.get(LS_B, []);
       if ((fullMap(list, s.capacity)[b.date] || []).includes(b.time)) return { error: "full" };
-      const rec = demoRecord(b, "web"); list.push(rec); ls.set(LS_B, list);
-      return { mode: "demo", booking: rec };
+      const rec = demoRecord(b, "web");
+      if (rec.place === "online") rec.meet = { url: "https://meet.google.com/xxx-xxxx-xxx", demo: true }; // デモ表示用の見本
+      list.push(rec); ls.set(LS_B, list);
+      return { mode: "demo", booking: rec, meetUrl: rec.meet ? rec.meet.url : "", meetDemo: true };
     },
     // ---- 管理画面用 ----
     async authed() { return await detect() === "demo" || !!tok(); },
@@ -79,6 +81,16 @@ const KC = (() => {
       if (await detect() === "server") return api("DELETE", "api/admin/bookings/" + id, null, true);
       ls.set(LS_B, ls.get(LS_B, []).filter(x => x.id !== id)); return { ok: true };
     },
+    // ---- Googleカレンダー（オンライン診療のMeet）----
+    async gStatus() {
+      if (await detect() === "server") { const r = await api("GET", "api/admin/gconfig", null, true); return r.error ? { connected: false } : r; }
+      return { connected: false, demo: true };
+    },
+    async saveG(c) { return api("PUT", "api/admin/gconfig", c, true); },
+    async gAuth() { return api("POST", "api/admin/gauth", {}, true); },
+    async gDisconnect() { return api("POST", "api/admin/gdisconnect", {}, true); },
+    async gTest() { return api("POST", "api/admin/gtest", {}, true); },
+    async makeMeet(id) { return api("POST", "api/admin/bookings/" + id + "/meet", {}, true); },
     // ---- メール ----
     async mailStatus() {
       if (await detect() === "server") { const r = await api("GET", "api/admin/mailconfig", null, true); return r.error ? { configured: false } : r; }

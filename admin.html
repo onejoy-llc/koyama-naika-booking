@@ -153,6 +153,13 @@ dd a{color:var(--leaf-deep);font-weight:600}
 .acts{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
 .acts .sp{flex:1}
 .mailrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 12px 10px 14px;border-radius:14px;background:var(--sky);color:var(--sky-ink);font-size:13.5px;font-weight:600}
+.meetrow{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--cream);border:1.5px solid var(--line);font-size:14px}
+.meetrow .u{display:block;font-weight:700;word-break:break-all;margin:2px 0 8px}
+.meetrow .bs{display:flex;gap:8px;flex-wrap:wrap}
+.meetrow a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.meetrow .er{color:var(--warn);margin:0 0 8px}
+.gsteps{margin:10px 0 0 1.2em;font-size:13.5px;line-height:1.7;color:var(--muted)}
+.guri{display:block;margin:6px 0 0;padding:8px 10px;border-radius:10px;background:var(--cream);border:1.5px solid var(--line);font-size:13px;word-break:break-all;user-select:all}
 .mailrow.sent{background:var(--moss);color:var(--leaf-ink)}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
 .qhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0 8px}
@@ -279,6 +286,24 @@ dl.qdl{grid-template-columns:132px 1fr}
         <h2>1つの時間枠の受付人数</h2>
         <p class="d">同じ時間に何人まで予約を受けるかを決めます。上限に達した時間は、予約サイトで選べなくなります。</p>
         <div class="addrow"><input type="number" class="in" id="cap" min="1" max="20" inputmode="numeric" aria-label="受付人数"><button class="btn pri" id="cap-save">保存</button></div>
+      </div>
+      <div class="card" id="gcard">
+        <h2>Googleカレンダー連携（オンライン診療のMeet）</h2>
+        <p class="d" id="gc-state"></p>
+        <div id="gc-form">
+          <ol class="gsteps">
+            <li>院のGoogleアカウントで Google Cloud Console を開き、プロジェクトを作って「Google Calendar API」を有効にします。</li>
+            <li>「OAuth 同意画面」を設定し、公開ステータスを「本番環境」にします（テスト中のままだと7日で連携が切れます）。</li>
+            <li>「認証情報」で「OAuth クライアント ID（ウェブ アプリケーション）」を作り、「承認済みのリダイレクト URI」に次のURLを登録します。<span class="guri" id="gc-uri"></span></li>
+            <li>発行されたクライアントIDとクライアントシークレットを下に入れて保存し、「Googleと連携する」を押します。</li>
+          </ol>
+          <div class="two" style="margin-top:14px">
+            <div class="f"><label class="lbl" for="gc-id">クライアントID</label><input id="gc-id" autocomplete="off"></div>
+            <div class="f"><label class="lbl" for="gc-secret">クライアントシークレット</label><input id="gc-secret" type="password" autocomplete="new-password"></div>
+          </div>
+          <div class="acts" style="margin-top:14px"><button class="btn pri" id="gc-save">保存</button><button class="btn pri" id="gc-auth" hidden>Googleと連携する</button><span class="sp"></span><button class="btn" id="gc-test" hidden>接続テスト</button><button class="btn" id="gc-off" hidden>連携を解除</button></div>
+          <p class="msg" id="gc-msg" hidden></p>
+        </div>
       </div>
       <div class="card" id="mailcard">
         <h2>メール送信の設定</h2>
@@ -426,7 +451,7 @@ async function load(){
   const [a,b]=await Promise.all([KC.list(),KC.getSettings()]);
   if(a.error==="auth"||b.error==="auth"){return boot()}
   if(a.bookings){all=a.bookings;detectNew()} if(b.settings)settings=b.settings;
-  render(); renderSettings(); loadMail();
+  render(); renderSettings(); loadMail(); loadG();
 }
 function matches(b){
   const q=$("#q").value.trim().toLowerCase(), p=$("#period").value, t=today();
@@ -606,6 +631,18 @@ async function qPdf(b){
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
   toast(tr.state==="none"?"翻訳できなかったため、原文のまま出力しました（パソコンのChromeで開くと日本語になります）":tr.state==="partial"?"問診票PDFをダウンロードしました（一部は翻訳できず原文のままです）":"問診票PDFをダウンロードしました");
 }
+function meetHtml(b){ // オンライン診療のMeet（予約詳細に表示）
+  if(b.place!=="online")return"";
+  const m=b.meet&&b.meet.url?b.meet:null;
+  if(m)return `<div class="meetrow"><span class="lbl" style="margin:0">オンライン診療のURL（Google Meet）${m.demo?"　※プレビュー用の見本":""}</span>
+    <a class="u" href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.url)}</a>
+    ${b.meetError?`<p class="er">${esc(b.meetError)}</p>`:""}
+    <div class="bs"><button type="button" class="btn" id="d-mcopy">URLをコピー</button>${m.htmlLink?`<a class="btn" href="${esc(m.htmlLink)}" target="_blank" rel="noopener">Googleカレンダーで開く</a>`:""}</div></div>`;
+  if(b.status==="cancelled")return"";
+  return `<div class="meetrow"><span class="lbl" style="margin:0">オンライン診療のURL（Google Meet）</span>
+    <p class="er">${b.meetError?esc(b.meetError):gInfo.connected?"まだ作成されていません。":gInfo.demo?"プレビュー版では作成されません。":"Googleカレンダーと連携すると、予約と同時に自動で作成されます（「設定」から連携）。"}</p>
+    ${gInfo.connected?'<div class="bs"><button type="button" class="btn pri" id="d-mmake">Meetを作成</button></div>':""}</div>`;
+}
 function openDetail(id){
   cur=all.find(b=>b.id===id); if(!cur)return;
   const b=cur, c=new Date(b.createdAt);
@@ -620,6 +657,7 @@ function openDetail(id){
       <dt>日本語</dt><dd>${JP[b.jp]||"—"}</dd>
       <dt>伝えたいこと</dt><dd>${esc(b.note)||"—"}</dd>
     </dl>
+    ${meetHtml(b)}
     <div class="qhead"><span class="lbl">問診票</span>${b.q?'<button type="button" class="btn pri" id="d-pdf">問診票をPDFでダウンロード</button>':""}</div>
     ${b.q?`<dl class="qdl">${qRows(b).map(r=>`<dt>${r[0]}</dt><dd>${r[2]?"<b>"+esc(r[1])+"</b>":esc(r[1])}</dd>`).join("")}</dl>`:'<p class="noq">問診票の記入はありません（電話予約などの院内登録、または問診票の追加前に入った予約）。</p>'}
     <div class="mailrow${b.mailedAt?" sent":""}"><span>${b.mailedAt?"確定メール送信済み（"+fmtDT(b.mailedAt)+"）":b.email?"確定メールはまだ送っていません":"メールアドレスの登録がありません"}</span><button type="button" class="btn pri" id="d-mail" ${b.email?"":"disabled"}>${b.mailedAt?"もう一度送る":"予約確定メールを送る"}</button></div>
@@ -642,6 +680,14 @@ $("#dlg").addEventListener("click",async e=>{
     if(await guard(r))return; $("#dlg").close(); toast("保存しました"); load();
   }
   if(e.target.id==="d-pdf"){qPdf(cur);return}
+  if(e.target.id==="d-mcopy"){try{await navigator.clipboard.writeText(cur.meet.url);toast("MeetのURLをコピーしました")}catch(_){toast("コピーできませんでした。URLを選択してコピーしてください。")}return}
+  if(e.target.id==="d-mmake"){
+    const bt=e.target;bt.disabled=true;bt.textContent="作成中…";
+    const r=await KC.makeMeet(cur.id);
+    if(r.error==="auth"){await boot();return}
+    if(r.error){bt.disabled=false;bt.textContent="Meetを作成";toast(r.error==="noconfig"?"先に「設定」でGoogleカレンダーと連携してください。":"作成できませんでした。"+(r.detail||""));return}
+    toast("予定とMeetのURLを作成しました");await load();openDetail(cur.id);return
+  }
   if(e.target.id==="d-mail"){$("#dlg").close();openMail(cur);return}
   if(e.target.id==="d-del"){
     if(!confirm(cur.name+" さんの予約を削除します。元に戻せません。よろしいですか？"))return;
@@ -675,7 +721,7 @@ $("#add-f").addEventListener("submit",async e=>{
   if(await guard(r))return; if(view!=="all"){selDate=$("#a-date").value;ym=selDate.slice(0,7)} $("#dlg-add").close(); toast("登録しました"); load();
 });
 $("#csv").addEventListener("click",()=>{
-  const cols=[["ref","予約番号"],["status","状態"],["date","日付"],["time","時間"],["name","名前"],["place","受診方法"],["visit","区分"],["phone","電話"],["email","メール"],["dob","生年月日"],["lang","言語"],["jp","日本語"],["note","伝えたいこと"],["q.kana","読み"],["q.address","住所"],["q.chat","アプリID"],["q.height","身長cm"],["q.weight","体重kg"],["q.cond","持病"],["q.med","服用中の薬"],["q.allergy","アレルギー"],["q.glp1","GLP-1使用歴"],["q.glp1Blood","定期的な採血"],["q.glp1Issue","採血結果の問題"],["memo","院内メモ"],["createdAt","受付日時"]];
+  const cols=[["ref","予約番号"],["status","状態"],["date","日付"],["time","時間"],["name","名前"],["place","受診方法"],["visit","区分"],["phone","電話"],["email","メール"],["dob","生年月日"],["lang","言語"],["jp","日本語"],["note","伝えたいこと"],["meet.url","MeetのURL"],["q.kana","読み"],["q.address","住所"],["q.chat","アプリID"],["q.height","身長cm"],["q.weight","体重kg"],["q.cond","持病"],["q.med","服用中の薬"],["q.allergy","アレルギー"],["q.glp1","GLP-1使用歴"],["q.glp1Blood","定期的な採血"],["q.glp1Issue","採血結果の問題"],["memo","院内メモ"],["createdAt","受付日時"]];
   const QT={cond:"condText",med:"medText",allergy:"allergyText"};
   const qv=(q,k)=>!q?"":QT[k]?qAr(q[k],q[QT[k]]):k.startsWith("glp1")?(q[k]?qYn(q[k]):""):(q[k]??"");
   const val=(b,k)=>k.startsWith("q.")?qv(b.q,k.slice(2)):k==="status"?ST[b.status]:k==="place"?(b.place==="online"?"オンライン":"来院"):k==="visit"?(b.visit==="follow"?"再診":"初診"):k==="lang"?(LANG[b.lang]||""):k==="jp"?(JP[b.jp]||""):(b[k]??"");
@@ -710,7 +756,7 @@ Date and time: ${v.when} (Japan time)
 Visit: ${v.online?"Online consultation":"At the clinic"}
 Booking number: ${v.ref}
 
-${v.online?"We will contact you separately with details on how to join the online consultation.":"Address: 2-6-2 Koshoji, Umi-machi, Kasuya-gun, Fukuoka 811-2123, Japan\nMap: "+MAP_URL+"\nParking is available."}
+${v.online?(v.meet?"Online consultation link (Google Meet): "+v.meet+"\nPlease open this link at your appointment time.":"We will contact you separately with details on how to join the online consultation."):"Address: 2-6-2 Koshoji, Umi-machi, Kasuya-gun, Fukuoka 811-2123, Japan\nMap: "+MAP_URL+"\nParking is available."}
 
 Consultation fee: ¥${v.fee} (tax included). The medicine is charged separately.
 This treatment is not covered by health insurance.
@@ -727,7 +773,7 @@ zh:{s:"预约已确认｜小山内科诊所（Koyama Internal Medicine Clinic）
 就诊方式：${v.online?"线上问诊":"到院就诊"}
 预约编号：${v.ref}
 
-${v.online?"线上问诊的参加方法，诊所将另行与您联系。":"地址：福冈县糟屋郡宇美町光正寺 2-6-2（邮编 811-2123）\n地图："+MAP_URL+"\n设有停车场。"}
+${v.online?(v.meet?"线上问诊链接（Google Meet）："+v.meet+"\n请在预约时间打开此链接。":"线上问诊的参加方法，诊所将另行与您联系。"):"地址：福冈县糟屋郡宇美町光正寺 2-6-2（邮编 811-2123）\n地图："+MAP_URL+"\n设有停车场。"}
 
 诊察费：${v.fee} 日元（含税），药费另计。
 本治疗不适用医疗保险。
@@ -744,7 +790,7 @@ ko:{s:"예약이 확정되었습니다｜고야마 내과 클리닉",b:v=>`${v.n
 진료 방법: ${v.online?"온라인 진료":"내원 진료"}
 예약 번호: ${v.ref}
 
-${v.online?"온라인 진료 참여 방법은 클리닉에서 별도로 연락드리겠습니다.":"주소: 후쿠오카현 가스야군 우미마치 고쇼지 2-6-2 (우편번호 811-2123)\n지도: "+MAP_URL+"\n주차장이 있습니다."}
+${v.online?(v.meet?"온라인 진료 링크 (Google Meet): "+v.meet+"\n예약 시간에 이 링크를 열어 주세요.":"온라인 진료 참여 방법은 클리닉에서 별도로 연락드리겠습니다."):"주소: 후쿠오카현 가스야군 우미마치 고쇼지 2-6-2 (우편번호 811-2123)\n지도: "+MAP_URL+"\n주차장이 있습니다."}
 
 진찰료: ${v.fee}엔 (세금 포함). 약값은 별도입니다.
 이 치료는 건강보험이 적용되지 않습니다.
@@ -761,7 +807,7 @@ Ngày giờ: ${v.when} (giờ Nhật Bản)
 Hình thức: ${v.online?"Khám trực tuyến":"Khám tại phòng khám"}
 Mã đặt lịch: ${v.ref}
 
-${v.online?"Phòng khám sẽ liên hệ riêng với bạn về cách tham gia buổi khám trực tuyến.":"Địa chỉ: 2-6-2 Koshoji, Umi-machi, Kasuya-gun, Fukuoka 811-2123, Nhật Bản\nBản đồ: "+MAP_URL+"\nCó bãi đỗ xe."}
+${v.online?(v.meet?"Link khám trực tuyến (Google Meet): "+v.meet+"\nVui lòng mở link này vào giờ hẹn.":"Phòng khám sẽ liên hệ riêng với bạn về cách tham gia buổi khám trực tuyến."):"Địa chỉ: 2-6-2 Koshoji, Umi-machi, Kasuya-gun, Fukuoka 811-2123, Nhật Bản\nBản đồ: "+MAP_URL+"\nCó bãi đỗ xe."}
 
 Phí khám: ${v.fee} yên (đã gồm thuế). Tiền thuốc tính riêng.
 Điều trị này không được bảo hiểm y tế chi trả.
@@ -778,7 +824,7 @@ ja:{s:"ご予約が確定しました｜こやま内科クリニック",b:v=>`${
 受診方法：${v.online?"オンライン診療":"来院"}
 予約番号：${v.ref}
 
-${v.online?"オンライン診療の参加方法は、当院より別途ご連絡いたします。":"住所：〒811-2123 福岡県糟屋郡宇美町光正寺2-6-2\n地図："+MAP_URL+"\n駐車場がございます。"}
+${v.online?(v.meet?"オンライン診療のURL（Google Meet）："+v.meet+"\nご予約の時間になりましたら、このURLを開いてください。":"オンライン診療の参加方法は、当院より別途ご連絡いたします。"):"住所：〒811-2123 福岡県糟屋郡宇美町光正寺2-6-2\n地図："+MAP_URL+"\n駐車場がございます。"}
 
 診察料：${v.fee}円（税込）。お薬代は別途かかります。
 この治療は保険適用外です。
@@ -789,8 +835,43 @@ ${v.online?"オンライン診療の参加方法は、当院より別途ご連�
 https://koyama-naika.com/`}};
 function mailTemplate(b,lang){
   const L=MT[lang]||MT.en, when=new Intl.DateTimeFormat(MLOC[lang]||"en-US",{year:"numeric",month:"long",day:"numeric",weekday:"long"}).format(new Date(b.date+"T00:00:00"))+" "+b.time;
-  return {subject:L.s,body:L.b({name:b.name,when,ref:b.ref,online:b.place==="online",fee:b.visit==="follow"?"1,000":"3,000"})};
+  return {subject:L.s,body:L.b({name:b.name,when,ref:b.ref,online:b.place==="online",meet:(b.meet&&!b.meet.demo&&b.meet.url)||"",fee:b.visit==="follow"?"1,000":"3,000"})};
 }
+let gInfo={connected:false};
+async function loadG(){
+  gInfo=await KC.gStatus();
+  const demo=!!gInfo.demo;
+  $("#gc-form").hidden=demo;
+  $("#gc-state").textContent=demo?"プレビュー版では連携できません。「起動.command」またはサーバー上で動かしたときに使えます。"
+    :gInfo.connected?"連携済みです。オンライン診療の予約が入ると、Googleカレンダーに予定とMeetのURLが自動で作成されます。"
+    :gInfo.hasClient?"クライアントIDは保存済みです。「Googleと連携する」を押して、院のGoogleアカウントで許可してください。"
+    :"まだ連携されていません。下の手順でGoogleの「クライアントID」と「クライアントシークレット」を用意して保存してください。";
+  $("#gc-uri").textContent=gInfo.redirectUri||"";
+  $("#gc-auth").hidden=!gInfo.hasClient;$("#gc-auth").textContent=gInfo.connected?"連携し直す":"Googleと連携する";
+  $("#gc-test").hidden=$("#gc-off").hidden=!gInfo.connected;
+  if(!demo&&document.activeElement.closest("#gc-form")==null){$("#gc-id").value=gInfo.clientId||"";$("#gc-secret").placeholder=gInfo.hasClient?"登録済み（変えるときだけ入力）":""}
+}
+function gcMsg(t,ok){const e=$("#gc-msg");e.textContent=t;e.hidden=!t;e.classList.toggle("ok",!!ok)}
+$("#gc-save").addEventListener("click",async()=>{
+  if(!$("#gc-id").value.trim()){gcMsg("クライアントIDを入れてください。");return}
+  const r=await KC.saveG({clientId:$("#gc-id").value.trim(),clientSecret:$("#gc-secret").value});
+  if(r.error){gcMsg("保存できませんでした。");return}
+  $("#gc-secret").value="";gcMsg("保存しました。続けて「Googleと連携する」を押してください。",true);loadG();
+});
+$("#gc-auth").addEventListener("click",async()=>{
+  const r=await KC.gAuth();
+  if(r.error||!r.url){gcMsg(r.error==="noconfig"?"先にクライアントIDとクライアントシークレットを保存してください。":"連携を始められませんでした。");return}
+  location.href=r.url; // Googleの許可画面へ（終わるとこの画面に戻る）
+});
+$("#gc-test").addEventListener("click",async()=>{gcMsg("確認中…",true);const r=await KC.gTest();gcMsg(r.error?"Googleカレンダーに接続できませんでした。"+(r.detail||""):"Googleカレンダーに接続できました。",!r.error)});
+$("#gc-off").addEventListener("click",async()=>{
+  if(!confirm("Googleカレンダーとの連携を解除します。以後、MeetのURLは自動で作成されません。よろしいですか？"))return;
+  const r=await KC.gDisconnect();gcMsg(r.error?"解除できませんでした。":"連携を解除しました。",!r.error);loadG();
+});
+(function(){const g=new URLSearchParams(location.search).get("google");if(!g)return;history.replaceState(null,"",location.pathname);
+  setTimeout(()=>{const b=$('header .tabs button[data-tab="set"]');if(b&&!$("#app").hidden)b.click();
+    gcMsg(g==="ok"?"Googleカレンダーと連携しました。":"連携できませんでした。もう一度「Googleと連携する」を押してください。",g==="ok");
+    $("#gcard").scrollIntoView({block:"center"})},600)})();
 let mailInfo={configured:false}, mcur=null;
 async function loadMail(){
   mailInfo=await KC.mailStatus();
