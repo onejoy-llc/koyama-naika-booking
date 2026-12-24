@@ -474,6 +474,7 @@ const QF='"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Appl
 const LANG_JA={en:"英語",zh:"中国語",ko:"韓国語",vi:"ベトナム語",ja:"日本語"};
 /* 自由記入欄を日本語にする（パソコンのChromeに内蔵された翻訳を使う。入力内容は外部に送られない）
    戻り値 {state:"done"|"partial"|"none"|"same", f:{項目:日本語訳}} */
+const QLEFT=/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af\u0102\u0103\u0110\u0111\u01a0\u01a1\u01af\u01b0\u1ea0-\u1ef9]/; // 訳文に残ったハングル・ベトナム語の文字
 const QTR_KEYS=["address","condText","medText","allergyText","note"];
 async function qJa(b,onWait){
   const q=b.q||{},src={address:q.address,condText:q.condText,medText:q.medText,allergyText:q.allergyText,note:b.note},f={};
@@ -493,11 +494,24 @@ async function qJa(b,onWait){
   for(const k of keys){
     let l="";
     if(det){try{const r=await tmo(det.detect(src[k]),8000);if(r&&r[0]&&r[0].confidence>=0.6&&r[0].detectedLanguage!=="und")l=r[0].detectedLanguage}catch(e){}}
+    if(l==="zh-Hans"||l==="zh-CN")l="zh";else if(l&&l!=="zh-Hant")l=l.split("-")[0]; // 翻訳側が受け付ける書き方にそろえる
+    if(/[\u3041-\u3096\u30a1-\u30fa]/.test(src[k]))continue; // ひらがな・カタカナがあれば日本語の入力とみなす
     if(!l)l=b.lang||"en";
     if(l==="ja"||l.startsWith("ja-"))continue;
     let t=await get(l);if(!t&&l!==b.lang&&b.lang&&b.lang!=="ja")t=await get(b.lang);
     if(!t){miss++;continue}
-    try{const lines=[];for(const ln of String(src[k]).split(/\r?\n/))lines.push(ln.trim()?await tmo(t.translate(ln),20000):"");f[k]=lines.join("\n");done++}catch(e){miss++}
+    // まず行ごとに訳す。元の文字が残ったら一文ずつ訳し直し、それでも残る文は消さずに「原文」と分かる形で残す
+    try{const lines=[];let left=false;
+      for(const ln of String(src[k]).split(/\r?\n/)){const outs=[];
+        if(!ln.trim()){lines.push("");continue}
+        const whole=(await tmo(t.translate(ln.trim()),20000)).trim();
+        if(whole&&!QLEFT.test(whole)){lines.push(whole);continue}
+        for(const st of ln.match(/[^.!?。！？]+[.!?。！？]*\s*|[.!?。！？]+\s*/g)||[]){
+          if(!/[^\x00-\x40\x5b-\x60\x7b-\x7f]/.test(st)){outs.push(st.trim());continue}
+          const o=(await tmo(t.translate(st.trim()),20000)).trim();
+          if(QLEFT.test(o)||!o){outs.push("〔原文〕"+st.trim());left=true}else outs.push(o)}
+        lines.push(outs.join(" "))}
+      f[k]=lines.join("\n");done++;if(left)miss++}catch(e){miss++}
   }
   return{state:miss?(done?"partial":"none"):(done?"done":"same"),f};
 }
