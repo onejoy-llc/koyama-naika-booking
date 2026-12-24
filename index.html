@@ -797,6 +797,7 @@ function renderBar(){
   const s=st.step, L=$("#cta-l"), S=$("#cta-s");
   $$(".pane").forEach(p=>p.classList.toggle("on",+p.dataset.pane===(s===0?1:s)));
   $$("#steps li").forEach((li,i)=>{li.classList.toggle("on",i+1===Math.max(1,s)&&s<6);li.classList.toggle("done",i+1<s)});
+  $$(".bring").forEach(e=>e.hidden=st.place!=="clinic");
   $("#back").classList.toggle("on",s>=2&&s<=5);
   if(s===0){L.textContent=t("cta_start");S.textContent=t("cta_start_s")}
   else if(s<=4){L.textContent=t("cta_next");S.textContent=t("step").replace("{n}",s)+(s>=2&&whenText()?" · "+whenText():"")}
