@@ -159,6 +159,7 @@ dd a{color:var(--leaf-deep);font-weight:600}
 .meetrow a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .meetrow .er{color:var(--warn);margin:0 0 8px}
 .gsteps{margin:10px 0 0 1.2em;font-size:13.5px;line-height:1.7;color:var(--muted)}
+.gdev{margin-top:14px;font-size:13px;color:var(--muted)}.gdev summary{cursor:pointer}.gdev p{margin:8px 0 0;line-height:1.6}
 .guri{display:block;margin:6px 0 0;padding:8px 10px;border-radius:10px;background:var(--cream);border:1.5px solid var(--line);font-size:13px;word-break:break-all;user-select:all}
 .mailrow.sent{background:var(--moss);color:var(--leaf-ink)}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
@@ -291,18 +292,16 @@ dl.qdl{grid-template-columns:132px 1fr}
         <h2>Googleカレンダー連携（オンライン診療のMeet）</h2>
         <p class="d" id="gc-state"></p>
         <div id="gc-form">
-          <ol class="gsteps">
-            <li>院のGoogleアカウントで Google Cloud Console を開き、プロジェクトを作って「Google Calendar API」を有効にします。</li>
-            <li>「OAuth 同意画面」を設定し、公開ステータスを「本番環境」にします（テスト中のままだと7日で連携が切れます）。</li>
-            <li>「認証情報」で「OAuth クライアント ID（ウェブ アプリケーション）」を作り、「承認済みのリダイレクト URI」に次のURLを登録します。<span class="guri" id="gc-uri"></span></li>
-            <li>発行されたクライアントIDとクライアントシークレットを下に入れて保存し、「Googleと連携する」を押します。</li>
+          <ol class="gsteps" id="gc-steps">
+            <li>「Googleと連携する」を押します。</li>
+            <li>Googleの画面で、予定を入れたい院のGoogleアカウントを選びます。</li>
+            <li>「許可」を押します。「このアプリは Google で確認されていません」と出たら、「詳細」から進んでください。</li>
           </ol>
-          <div class="two" style="margin-top:14px">
-            <div class="f"><label class="lbl" for="gc-id">クライアントID</label><input id="gc-id" autocomplete="off"></div>
-            <div class="f"><label class="lbl" for="gc-secret">クライアントシークレット</label><input id="gc-secret" type="password" autocomplete="new-password"></div>
-          </div>
-          <div class="acts" style="margin-top:14px"><button class="btn pri" id="gc-save">保存</button><button class="btn pri" id="gc-auth" hidden>Googleと連携する</button><span class="sp"></span><button class="btn" id="gc-test" hidden>接続テスト</button><button class="btn" id="gc-off" hidden>連携を解除</button></div>
+          <div class="acts" style="margin-top:14px"><button class="btn pri" id="gc-auth" hidden>Googleと連携する</button><span class="sp"></span><button class="btn" id="gc-test" hidden>接続テスト</button><button class="btn" id="gc-off" hidden>連携を解除</button></div>
           <p class="msg" id="gc-msg" hidden></p>
+          <details class="gdev"><summary>制作担当向けの情報</summary>
+            <p>Googleの鍵（クライアントID・シークレット）は、サーバーのフォルダにある「Google鍵の登録.command」で登録します。Google Cloud の「承認済みのリダイレクト URI」には次のURLを登録してください。</p>
+            <span class="guri" id="gc-uri"></span></details>
         </div>
       </div>
       <div class="card" id="mailcard">
@@ -640,7 +639,7 @@ function meetHtml(b){ // オンライン診療のMeet（予約詳細に表示）
     <div class="bs"><button type="button" class="btn" id="d-mcopy">URLをコピー</button>${m.htmlLink?`<a class="btn" href="${esc(m.htmlLink)}" target="_blank" rel="noopener">Googleカレンダーで開く</a>`:""}</div></div>`;
   if(b.status==="cancelled")return"";
   return `<div class="meetrow"><span class="lbl" style="margin:0">オンライン診療のURL（Google Meet）</span>
-    <p class="er">${b.meetError?esc(b.meetError):gInfo.connected?"まだ作成されていません。":gInfo.demo?"プレビュー版では作成されません。":"Googleカレンダーと連携すると、予約と同時に自動で作成されます（「設定」から連携）。"}</p>
+    <p class="er">${b.meetError?esc(b.meetError):gInfo.connected?"まだ作成されていません。":gInfo.demo?"プレビュー版では作成されません。":"Googleカレンダーと連携すると、予約と同時に自動で作成されます（「設定」→「Googleカレンダー連携」）。"}</p>
     ${gInfo.connected?'<div class="bs"><button type="button" class="btn pri" id="d-mmake">Meetを作成</button></div>':""}</div>`;
 }
 function openDetail(id){
@@ -844,23 +843,17 @@ async function loadG(){
   $("#gc-form").hidden=demo;
   $("#gc-state").textContent=demo?"プレビュー版では連携できません。「起動.command」またはサーバー上で動かしたときに使えます。"
     :gInfo.connected?"連携済みです。オンライン診療の予約が入ると、Googleカレンダーに予定とMeetのURLが自動で作成されます。"
-    :gInfo.hasClient?"クライアントIDは保存済みです。「Googleと連携する」を押して、院のGoogleアカウントで許可してください。"
-    :"まだ連携されていません。下の手順でGoogleの「クライアントID」と「クライアントシークレット」を用意して保存してください。";
+    :gInfo.hasClient?"まだ連携されていません。下の手順で、院のGoogleアカウントと連携してください。"
+    :"連携の準備がまだ済んでいません（Googleの鍵が未登録です）。制作担当にご連絡ください。";
+  $("#gc-steps").hidden=!gInfo.hasClient||gInfo.connected;
   $("#gc-uri").textContent=gInfo.redirectUri||"";
   $("#gc-auth").hidden=!gInfo.hasClient;$("#gc-auth").textContent=gInfo.connected?"連携し直す":"Googleと連携する";
   $("#gc-test").hidden=$("#gc-off").hidden=!gInfo.connected;
-  if(!demo&&document.activeElement.closest("#gc-form")==null){$("#gc-id").value=gInfo.clientId||"";$("#gc-secret").placeholder=gInfo.hasClient?"登録済み（変えるときだけ入力）":""}
 }
 function gcMsg(t,ok){const e=$("#gc-msg");e.textContent=t;e.hidden=!t;e.classList.toggle("ok",!!ok)}
-$("#gc-save").addEventListener("click",async()=>{
-  if(!$("#gc-id").value.trim()){gcMsg("クライアントIDを入れてください。");return}
-  const r=await KC.saveG({clientId:$("#gc-id").value.trim(),clientSecret:$("#gc-secret").value});
-  if(r.error){gcMsg("保存できませんでした。");return}
-  $("#gc-secret").value="";gcMsg("保存しました。続けて「Googleと連携する」を押してください。",true);loadG();
-});
 $("#gc-auth").addEventListener("click",async()=>{
   const r=await KC.gAuth();
-  if(r.error||!r.url){gcMsg(r.error==="noconfig"?"先にクライアントIDとクライアントシークレットを保存してください。":"連携を始められませんでした。");return}
+  if(r.error||!r.url){gcMsg(r.error==="noconfig"?"連携の準備がまだ済んでいません。制作担当にご連絡ください。":"連携を始められませんでした。");return}
   location.href=r.url; // Googleの許可画面へ（終わるとこの画面に戻る）
 });
 $("#gc-test").addEventListener("click",async()=>{gcMsg("確認中…",true);const r=await KC.gTest();gcMsg(r.error?"Googleカレンダーに接続できませんでした。"+(r.detail||""):"Googleカレンダーに接続できました。",!r.error)});

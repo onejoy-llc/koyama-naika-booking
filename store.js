@@ -86,7 +86,6 @@ const KC = (() => {
       if (await detect() === "server") { const r = await api("GET", "api/admin/gconfig", null, true); return r.error ? { connected: false } : r; }
       return { connected: false, demo: true };
     },
-    async saveG(c) { return api("PUT", "api/admin/gconfig", c, true); },
     async gAuth() { return api("POST", "api/admin/gauth", {}, true); },
     async gDisconnect() { return api("POST", "api/admin/gdisconnect", {}, true); },
     async gTest() { return api("POST", "api/admin/gtest", {}, true); },

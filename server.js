@@ -148,20 +148,23 @@ function smtpSend(to, subject, text) {
 }
 
 // ---- Googleカレンダー連携（オンライン診療の予定とMeetのURLを自動で作る）----
-// 院のGoogleアカウントで一度「連携」すると、その許可（refresh token）を config.json に保存して使う
+// 鍵（クライアントID・シークレット）は制作側があらかじめ config.json か環境変数に入れておく（「Google鍵の登録.command」）。
+// 院は管理画面で「Googleと連携する」を押して許可するだけ。その許可（refresh token）を config.json に保存して使う
 const G_TEST = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(process.env.GOOGLE_API_BASE || "") ? process.env.GOOGLE_API_BASE : ""; // 動作テスト用
 const G_AUTH = G_TEST ? G_TEST + "/auth" : "https://accounts.google.com/o/oauth2/v2/auth";
 const G_TOKEN = G_TEST ? G_TEST + "/token" : "https://oauth2.googleapis.com/token";
 const G_CAL = (G_TEST || "https://www.googleapis.com") + "/calendar/v3";
 const G_SCOPE = "https://www.googleapis.com/auth/calendar.events";
-const gConf = () => Object.assign({ clientId: "", clientSecret: "", refreshToken: "" }, conf.google || {});
+const gConf = () => { const g = Object.assign({ clientId: "", clientSecret: "", refreshToken: "" }, conf.google || {});
+  if (!g.clientId && process.env.GOOGLE_CLIENT_ID) { g.clientId = process.env.GOOGLE_CLIENT_ID; g.clientSecret = process.env.GOOGLE_CLIENT_SECRET || ""; }
+  return g; };
 const gReady = () => { const g = gConf(); return !!(g.clientId && g.clientSecret && g.refreshToken); };
 const siteUrl = req => {
   if (conf.siteUrl) return String(conf.siteUrl).replace(/\/+$/, "");
   const h = req.headers.host || ("localhost:" + PORT);
   return (/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(h) ? "http://" : "https://") + h;
 };
-const gPublic = req => { const g = gConf(); return { hasClient: !!(g.clientId && g.clientSecret), clientId: g.clientId, connected: gReady(), redirectUri: siteUrl(req) + "/api/google/callback" }; };
+const gPublic = req => { const g = gConf(); return { hasClient: !!(g.clientId && g.clientSecret), connected: gReady(), redirectUri: siteUrl(req) + "/api/google/callback" }; };
 let gTok = { v: "", exp: 0 };
 const gStates = new Map(); // 連携の途中であることを確かめる合言葉 -> { 期限, 戻り先 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -296,12 +299,6 @@ async function api(req, res, p) {
       return send(res, 200, { booking: rec });
     }
     if (p === "/api/admin/gconfig" && m === "GET") return send(res, 200, gPublic(req));
-    if (p === "/api/admin/gconfig" && m === "PUT") {
-      const b = await body(req), old = gConf(), id = str(b.clientId, 200);
-      const nx = { clientId: id, clientSecret: b.clientSecret ? String(b.clientSecret).trim().slice(0, 200) : old.clientSecret, refreshToken: id === old.clientId ? old.refreshToken : "" };
-      conf.google = nx; writeJson(F_CONF, conf); gTok = { v: "", exp: 0 };
-      return send(res, 200, gPublic(req));
-    }
     if (p === "/api/admin/gauth" && m === "POST") { // Googleの許可画面のURLを作る
       const g = gConf(); if (!g.clientId || !g.clientSecret) return send(res, 400, { error: "noconfig" });
       const state = crypto.randomBytes(16).toString("hex"), redirect = siteUrl(req) + "/api/google/callback";
@@ -407,7 +404,7 @@ http.createServer((req, res) => {
   const file = path.normalize(path.join(ROOT, p));
   const rel = path.relative(ROOT, file);
   // 予約データ・設定・サーバー本体は外から見えないようにする
-  if (rel.startsWith("..") || path.isAbsolute(rel) || /^(data|\.git|\.claude)(\/|$)/.test(rel) || /^\./.test(path.basename(rel)) || ["config.json", "server.js"].includes(rel) || !MIME[path.extname(file)]) { res.writeHead(404); return res.end("Not found"); }
+  if (rel.startsWith("..") || path.isAbsolute(rel) || /^(data|\.git|\.claude)(\/|$)/.test(rel) || /^\./.test(path.basename(rel)) || ["config.json", "server.js", "set-google-key.js"].includes(rel) || !MIME[path.extname(file)]) { res.writeHead(404); return res.end("Not found"); }
   fs.readFile(file, (err, buf) => {
     if (err) { res.writeHead(404); return res.end("Not found"); }
     res.writeHead(200, { "Content-Type": MIME[path.extname(file)], "Cache-Control": "no-cache" });
