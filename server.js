@@ -9,6 +9,8 @@ const net = require("net");
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT) || 8843;
+const HOST = process.env.HOST || undefined;      // サーバーに置くときは 127.0.0.1（https の中継だけが入口になる）
+const PROXY = process.env.PROXY === "1";         // https の中継（Caddy）の後ろで動かすとき
 const DATA_DIR = path.join(ROOT, "data");
 const F_BOOK = path.join(DATA_DIR, "bookings.json");
 const F_SET = path.join(DATA_DIR, "settings.json");
@@ -21,13 +23,34 @@ const writeJson = (f, v) => { const t = f + ".tmp"; fs.writeFileSync(t, JSON.str
 // 管理パスワード：初回起動時に自動生成して config.json に保存（変更はこのファイルを書き換える）
 let conf = readJson(F_CONF, null);
 if (!conf || !conf.adminPassword) {
-  conf = { adminPassword: crypto.randomBytes(6).toString("base64url") };
+  conf = { adminPassword: crypto.randomBytes(PROXY ? 12 : 6).toString("base64url") };
   writeJson(F_CONF, conf);
 }
 const tokens = new Map(); // token -> 期限
 const TOKEN_MS = 12 * 60 * 60 * 1000;
 
 const getBookings = () => readJson(F_BOOK, []);
+
+// ---- 回数の制限（パスワードの総当たり・いたずら予約を防ぐ）----
+const hits = new Map(); // 種類:接続元 -> 時刻の一覧
+const ipOf = req => (PROXY && String(req.headers["x-forwarded-for"] || "").split(",").pop().trim()) || req.socket.remoteAddress || "";
+const recent = (key, ms) => { const now = Date.now(), a = (hits.get(key) || []).filter(t => now - t < ms); if (a.length) hits.set(key, a); else hits.delete(key); return a.length; };
+const hit = key => { const a = hits.get(key) || []; a.push(Date.now()); hits.set(key, a); };
+setInterval(() => { for (const k of [...hits.keys()]) recent(k, 60 * 60 * 1000); }, 10 * 60 * 1000).unref();
+
+// ---- 予約データの控え（1日1つ・30日分を data/backup に残す）----
+const DIR_BK = path.join(DATA_DIR, "backup");
+function backup() {
+  try {
+    if (!fs.existsSync(F_BOOK)) return;
+    fs.mkdirSync(DIR_BK, { recursive: true });
+    const d = new Date(), day = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    fs.copyFileSync(F_BOOK, path.join(DIR_BK, "bookings-" + day + ".json"));
+    const old = fs.readdirSync(DIR_BK).filter(f => /^bookings-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort();
+    for (const f of old.slice(0, Math.max(0, old.length - 30))) fs.unlinkSync(path.join(DIR_BK, f));
+  } catch (e) { console.error("控えを作れませんでした：" + e.message); }
+}
+backup(); setInterval(backup, 3 * 60 * 60 * 1000).unref();
 const getSettings = () => Object.assign({ closed: [], capacity: 1 }, readJson(F_SET, {}));
 
 const pad = n => String(n).padStart(2, "0");
@@ -264,7 +287,8 @@ async function api(req, res, p) {
   }
 
   if (p === "/api/bookings" && m === "POST") { // 患者さんからの予約
-    const b = await body(req), s = getSettings();
+    const b = await body(req), s = getSettings(), who = "book:" + ipOf(req);
+    if (recent(who, 60 * 60 * 1000) >= 8) return send(res, 429, { error: "busy" }); // 同じ接続元からは1時間に8件まで
     if (!str(b.name, 80) || !str(b.phone, 30) || !/^\S+@\S+\.\S+$/.test(str(b.email, 120)) || !isDate(b.date) || !isTime(b.time) || !isDate(b.dob)) return send(res, 400, { error: "invalid" });
     if (!qComplete(cleanQ(b.q))) return send(res, 400, { error: "invalid" });
     const age = (Date.now() - new Date(b.dob + "T00:00:00")) / (365.2425 * 864e5);
@@ -273,15 +297,16 @@ async function api(req, res, p) {
     const list = getBookings();
     if ((fullMap(list, s.capacity)[b.date] || []).includes(b.time)) return send(res, 409, { error: "full" });
     let rec = newRecord(b, "web");
-    list.push(rec); writeJson(F_BOOK, list);
+    list.push(rec); writeJson(F_BOOK, list); hit(who);
     rec = await ensureMeet(rec); // オンライン診療ならGoogleカレンダーに予定とMeetを作る（失敗しても予約は受け付ける）
     return send(res, 200, { booking: { ref: rec.ref, date: rec.date, time: rec.time, place: rec.place, meetUrl: (rec.meet && rec.meet.url) || "" } });
   }
 
   if (p === "/api/login" && m === "POST") {
-    const b = await body(req);
+    const b = await body(req), who = "login:" + ipOf(req);
+    if (recent(who, 15 * 60 * 1000) >= 10) return send(res, 429, { error: "wait" }); // 10回まちがえたら15分待つ
     const a = Buffer.from(String(b.password || "")), c = Buffer.from(conf.adminPassword);
-    if (a.length !== c.length || !crypto.timingSafeEqual(a, c)) return send(res, 401, { error: "password" });
+    if (a.length !== c.length || !crypto.timingSafeEqual(a, c)) { hit(who); return send(res, 401, { error: "password" }); }
     const t = crypto.randomBytes(24).toString("hex");
     tokens.set(t, Date.now() + TOKEN_MS);
     return send(res, 200, { token: t });
@@ -410,7 +435,8 @@ http.createServer((req, res) => {
     res.writeHead(200, { "Content-Type": MIME[path.extname(file)], "Cache-Control": "no-cache" });
     res.end(buf);
   });
-}).listen(PORT, () => {
+}).listen(PORT, HOST, () => {
+  if (PROXY) return console.log("こやま内科クリニック 予約サイト 起動（ポート " + PORT + "）"); // サーバーの記録にパスワードを残さない
   console.log("\n  こやま内科クリニック 予約サイト 起動中");
   console.log("  予約サイト : http://localhost:" + PORT + "/");
   console.log("  管理画面   : http://localhost:" + PORT + "/admin.html");

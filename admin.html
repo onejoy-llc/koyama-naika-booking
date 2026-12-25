@@ -739,7 +739,7 @@ $("#c-add").addEventListener("click",()=>{const d=$("#c-date").value;if(!d)retur
 $("#c-list").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;settings.closed=settings.closed.filter(x=>x!==b.dataset.d);saveSettings("休診日を削除しました")});
 $("#cap-save").addEventListener("click",()=>{settings.capacity=Math.min(20,Math.max(1,parseInt($("#cap").value,10)||1));saveSettings("保存しました")});
 
-$("#login-f").addEventListener("submit",async e=>{e.preventDefault();const r=await KC.login($("#pw").value);$("#login-msg").hidden=!r.error;if(!r.error){$("#pw").value="";boot()}});
+$("#login-f").addEventListener("submit",async e=>{e.preventDefault();const r=await KC.login($("#pw").value);$("#login-msg").textContent=r.error==="wait"?"まちがいが続いたため、15分ほど待ってからもう一度お試しください。":"パスワードが違います。";$("#login-msg").hidden=!r.error;if(!r.error){$("#pw").value="";boot()}});
 $("#logout").addEventListener("click",()=>{KC.logout();boot()});
 
 /* ---- 予約確定メール ---- */
