@@ -1,0 +1,26 @@
+{
+  "name": "koyama-naika-booking",
+  "version": "1.0.0",
+  "private": true,
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/onejoy-llc/koyama-naika-booking.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/onejoy-llc/koyama-naika-booking/issues"
+  },
+  "homepage": "https://github.com/onejoy-llc/koyama-naika-booking#readme",
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

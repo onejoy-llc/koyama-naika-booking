@@ -1,0 +1,22 @@
+{
+  // こやま内科クリニック 予約サイト ― Cloudflare Workers の設定
+  // 公開のしかた： 「Cloudflareへ公開.command」をダブルクリック（= bash cf-deploy.sh）
+  "name": "koyama-naika-booking",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./.cf-public",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    // 保存先（Supabase）。この2つは公開してよい値。書き込みの可否は別の合言葉（シークレット DB_KEY）で決まる
+    "SUPABASE_URL": "https://qtmitkeiuaxtumcjkvgy.supabase.co",
+    "SUPABASE_KEY": "sb_publishable_TUulgEege8i1ZnCmvJetVg_UXumP-vx"
+  },
+  // 毎日 午前3時（日本時間）に予約データの控えを取る
+  "triggers": { "crons": ["0 18 * * *"] },
+  "observability": { "enabled": true }
+}

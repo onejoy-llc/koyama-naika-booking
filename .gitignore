@@ -1,4 +1,7 @@
 config.json
 data/
 .DS_Store
-deploy/*.tar.gz
+.cf-public/
+.dev.vars
+.wrangler/
+node_modules/
